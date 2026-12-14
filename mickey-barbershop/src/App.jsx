@@ -7,7 +7,6 @@ import AnimatedNumber from './AnimatedNumber'
 import CalendarDatePicker from './CalendarDatePicker'
 import WorkspaceHeading from './WorkspaceHeading'
 import StaffNavigation from './StaffNavigation'
-import OwnerOverviewCards from './OwnerOverviewCards'
 import OwnerReports from './OwnerReports'
 
 const ProductsPage = lazy(() => import('./ProductsPage'))
@@ -1831,16 +1830,6 @@ const renderStaffScheduleCell = (barber, hour) => {
           <>
             {activeStaffPage === 'schedule' && (
               <>
-            <OwnerOverviewCards
-  total={todayOwnerBookings.length}
-  online={todayOnlineBookings.length}
-  walkIn={todayWalkInBookings.length}
-  completed={todayCompletedBookings.length}
-  cancelled={todayCancelledBookings.length}
-  noShow={todayNoShowBookings.length}
-  revenue={money(todayRevenue)}
-  tr={tr}
-/>
             <section id="staff-schedule" className="auth-card staff-schedule-section">
               <span className="gold-text">SHOP & BARBER DAILY SCHEDULE</span>
               <div className="staff-schedule-heading">
@@ -1891,6 +1880,8 @@ const renderStaffScheduleCell = (barber, hour) => {
             {activeStaffPage === 'reports' && (
               <OwnerReports
                 todayBookings={todayOwnerBookings.length}
+                todayOnline={todayOnlineBookings.length}
+                todayWalkIn={todayWalkInBookings.length}
                 todayCompleted={todayCompletedBookings.length}
                 todayCancelled={todayCancelledBookings.length}
                 todayNoShow={todayNoShowBookings.length}
