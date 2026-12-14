@@ -14,11 +14,6 @@ function OwnerReports({
   money,
   tr,
 }) {
-  const maxCount = Math.max(
-    1,
-    ...completedServicePerformance.map((entry) => entry.count),
-  )
-
   return (
     <section id="owner-reports" className="auth-card owner-reports-section">
       <span className="gold-text">OWNER REPORTS</span>
@@ -89,48 +84,6 @@ function OwnerReports({
             <AnimatedNumber value={monthCompleted} />
           </strong>
         </div>
-      </div>
-
-      <h3>
-        {tr(
-          'ภาพรวมจำนวนบริการที่เสร็จสิ้น',
-          'Completed Service Activity',
-        )}
-      </h3>
-      <div
-        className="motion-service-bars"
-        aria-label={tr(
-          'กราฟแท่งจำนวนบริการที่เสร็จสิ้น',
-          'Completed services bar chart',
-        )}
-      >
-        {completedServicePerformance.slice(0, 8).map((item, index) => (
-          <div
-            className="motion-service-bar-row"
-            key={`${item.service}-${item.barber}-bar`}
-          >
-            <span>{item.service} · {item.barber}</span>
-            <div className="motion-service-bar-track">
-              <i
-                className="motion-bar"
-                style={{
-                  width: `${(item.count / maxCount) * 100}%`,
-                  animationDelay: `${index * 70}ms`,
-                }}
-              />
-            </div>
-            <b>{item.count}</b>
-          </div>
-        ))}
-
-        {!completedServicePerformance.length && (
-          <p className="booking-note">
-            {tr(
-              'กราฟจะแสดงเมื่อมีรายการ Completed',
-              'The chart will appear when completed services are recorded.',
-            )}
-          </p>
-        )}
       </div>
 
       <h3>{tr('บริการยอดนิยมแยกตามช่าง', 'Popular Services by Barber')}</h3>
