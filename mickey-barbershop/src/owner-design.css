@@ -410,3 +410,17 @@
     padding: 6px 7px;
   }
 }
+
+
+/* Owner daily reports: ensure Thai glyphs use the bundled Noto Sans Thai fallback. */
+.app-shell:has(.staff-sidebar) .owner-reports-section,
+.app-shell:has(.staff-sidebar) .owner-reports-section h2,
+.app-shell:has(.staff-sidebar) .owner-reports-section .summary-row,
+.app-shell:has(.staff-sidebar) .owner-reports-section .booking-note,
+.app-shell:has(.staff-sidebar) .owner-reports-section button {
+  font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+}
+.app-shell:has(.staff-sidebar) .owner-reports-section > .gold-text,
+.app-shell:has(.staff-sidebar) .owner-reports-section .today-overview > .gold-text {
+  font-family: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+}
