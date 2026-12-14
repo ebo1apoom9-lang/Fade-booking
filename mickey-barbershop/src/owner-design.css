@@ -490,3 +490,79 @@
   font: 600 9px 'JetBrains Mono', monospace !important;
   letter-spacing: .025em;
 }
+
+/* Specific shop closure dates */
+.shop-closed-date-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0 18px;
+}
+.shop-closed-date-controls .calendar-picker {
+  flex: 1 1 240px;
+  min-width: 220px;
+}
+.shop-closed-date-controls > button {
+  min-height: 46px;
+  white-space: nowrap;
+}
+.shop-closed-date-list {
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px;
+  background: rgba(255,255,255,.025);
+  overflow: hidden;
+}
+.shop-closed-date-list-head,
+.shop-closed-date-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+}
+.shop-closed-date-list-head {
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.shop-closed-date-list-head strong {
+  color: #ebebeb;
+  font: 600 11px 'JetBrains Mono', monospace;
+  letter-spacing: .08em;
+}
+.shop-closed-date-list-head > span {
+  color: #ccff00;
+  font: 600 12px 'JetBrains Mono', monospace;
+}
+.shop-closed-date-item + .shop-closed-date-item {
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.shop-closed-date-item > span {
+  color: #ebebeb;
+  font-size: 14px;
+}
+.shop-closed-date-item > button {
+  min-height: 34px;
+  padding: 7px 12px;
+  flex: 0 0 auto;
+}
+.shop-closed-date-empty {
+  margin: 0 !important;
+  padding: 18px;
+  color: rgba(235,235,235,.5) !important;
+  font-size: 13px;
+}
+@media (max-width: 520px) {
+  .shop-closed-date-controls {
+    align-items: stretch;
+  }
+  .shop-closed-date-controls .calendar-picker,
+  .shop-closed-date-controls > button {
+    width: 100%;
+  }
+  .shop-closed-date-item {
+    padding: 12px;
+  }
+  .shop-closed-date-item > span {
+    font-size: 12px;
+  }
+}

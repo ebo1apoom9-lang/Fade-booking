@@ -102,7 +102,8 @@ const [leaveStartDate, setLeaveStartDate] = useState(bangkokDate())
 const [leaveEndDate, setLeaveEndDate] = useState(bangkokDate())
 const [leaveNote, setLeaveNote] = useState('')
 const [editingLeaveId, setEditingLeaveId] = useState('')
-const [shopClosedDays, setShopClosedDays] = useState([])
+const [shopClosedDates, setShopClosedDates] = useState([])
+const [closedDateDraft, setClosedDateDraft] = useState(bangkokDate())
 const [selectedDayOffBarberId, setSelectedDayOffBarberId] = useState('')
 const [customerSearch, setCustomerSearch] = useState('')
 const [selectedCustomer, setSelectedCustomer] = useState(null)
@@ -354,11 +355,11 @@ const loadPublicAvailability = useCallback(async () => {
   if (!user || !selectedDate) return
   setAvailabilityLoading(true)
   setAvailabilityError('')
-  const [{ data, error }, shopDaysResult] = await Promise.all([
+  const [{ data, error }, shopDatesResult] = await Promise.all([
     supabase.rpc('get_public_booking_availability', { p_date: selectedDate }),
-    supabase.from('shop_weekly_closed_days').select('weekday'),
+    supabase.from('shop_closed_dates').select('closed_date'),
   ])
-  if (!shopDaysResult.error) setShopClosedDays((shopDaysResult.data || []).map(item => Number(item.weekday)))
+  if (!shopDatesResult.error) setShopClosedDates((shopDatesResult.data || []).map(item => item.closed_date))
   if (error) {
     setAvailabilityError(tr('โหลดตารางคิวไม่สำเร็จ: ', 'Could not load the schedule: ') + error.message)
     setPublicAvailability([])
@@ -474,7 +475,7 @@ const loadOwnerCustomers = useCallback(async () => {
 }, [])
 
 const loadStaffAvailability = useCallback(async () => {
-  const [blocksResult, daysOffResult, leavesResult, shopDaysResult] = await Promise.all([
+  const [blocksResult, daysOffResult, leavesResult, shopDatesResult] = await Promise.all([
     supabase
       .from('barber_time_blocks')
       .select('id, barber_id, starts_at, ends_at')
@@ -488,9 +489,9 @@ const loadStaffAvailability = useCallback(async () => {
       .select('id, barber_id, start_date, end_date, note, created_at')
       .order('start_date'),
     supabase
-      .from('shop_weekly_closed_days')
-      .select('weekday')
-      .order('weekday'),
+      .from('shop_closed_dates')
+      .select('closed_date')
+      .order('closed_date'),
   ])
 
   if (blocksResult.error) {
@@ -509,10 +510,10 @@ const loadStaffAvailability = useCallback(async () => {
   } else {
     setBarberLeaves(leavesResult.data || [])
   }
-  if (shopDaysResult.error) {
-    setMessage(tr('โหลดวันปิดร้านไม่สำเร็จ: ', 'Could not load shop closed days: ') + shopDaysResult.error.message)
+  if (shopDatesResult.error) {
+    setMessage(tr('โหลดวันปิดร้านไม่สำเร็จอย: ', 'Could not load shop closed dates: ') + shopDatesResult.error.message)
   } else {
-    setShopClosedDays((shopDaysResult.data || []).map(item => Number(item.weekday)))
+    setShopClosedDates((shopDatesResult.data || []).map(item => item.closed_date))
   }
 }, [])
 
@@ -851,8 +852,7 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
     if (!selectedDate || !selectedTime) {
       throw new Error(tr('กรุณาเลือกวันที่และเวลา', 'Please select a date and time.'))
     }
-    const bookingWeekday = new Date(`${selectedDate}T12:00:00+07:00`).getUTCDay()
-    if (shopClosedDays.includes(bookingWeekday)) {
+    if (shopClosedDates.includes(selectedDate)) {
       throw new Error(tr('ร้านปิดให้บริการในวันที่เลือก', 'The shop is closed on the selected date.'))
     }
 
@@ -1217,13 +1217,18 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
     setLoading(false)
   }
 
-  async function handleShopClosedDayChange(weekday, enabled) {
+  async function handleShopClosedDateChange(closedDate, enabled) {
+    if (!closedDate) return
     setLoading(true)
+    setMessage('')
     const result = enabled
-      ? await supabase.from('shop_weekly_closed_days').upsert({ weekday: Number(weekday) })
-      : await supabase.from('shop_weekly_closed_days').delete().eq('weekday', Number(weekday))
+      ? await supabase.from('shop_closed_dates').upsert({ closed_date: closedDate }, { onConflict: 'closed_date' })
+      : await supabase.from('shop_closed_dates').delete().eq('closed_date', closedDate)
     if (result.error) setMessage(result.error.message)
-    else setMessage(tr('บันทึกวันปิดร้านแล้ว', 'Shop closed day saved.'))
+    else {
+      setMessage(enabled ? tr('เพิ่มวันปิดร้านเรียบร้อยแล้ว', 'Closed date added.') : tr('ยกเลิกวันปิดร้านแล้ว', 'Closed date removed.'))
+      setClosedDateDraft(bangkokDate())
+    }
     await loadStaffAvailability()
     setLoading(false)
   }
@@ -1503,8 +1508,7 @@ const scheduleHours = Array.from(
   (_, index) => index + 10
 )
 
-const selectedWeekday = new Date(`${selectedDate}T12:00:00+07:00`).getUTCDay()
-const isSelectedDateShopClosed = shopClosedDays.includes(selectedWeekday)
+const isSelectedDateShopClosed = shopClosedDates.includes(selectedDate)
 
 const isSelectedDurationWindowUnavailable = (() => {
   const duration = Number(chosenService?.duration_minutes || 0)
@@ -1566,7 +1570,7 @@ const getScheduleBlock = (barberId, hour) => {
   })
 }
 
-const scheduleIsShopClosed = shopClosedDays.includes(scheduleWeekday)
+const scheduleIsShopClosed = shopClosedDates.includes(scheduleDate)
 
 const getScheduleLeave = (barberId) => barberLeaves.find(leave =>
   String(leave.barber_id) === String(barberId) &&
@@ -1595,6 +1599,10 @@ const renderStaffScheduleCell = (barber, hour) => {
         {booking.source === 'Walk-in' && <small>{tr('Walk-in', 'Walk-in')}</small>}
       </button>
     )
+  }
+
+  if (scheduleIsShopClosed) {
+    return <span className="staff-day-off-slot">{tr('ร้านปิด', 'SHOP CLOSED')}</span>
   }
 
   if (isScheduleDayOff(barber.id)) {
@@ -2264,24 +2272,21 @@ const renderStaffScheduleCell = (barber, hour) => {
               <section className="auth-card">
                 <span className="gold-text">SHOP SETTINGS</span>
                 <h2>{tr('ตั้งค่าร้าน', 'Shop Settings')}</h2>
-                <p>{tr('กำหนดวันปิดประจำสัปดาห์ของร้าน วันดังกล่าวจะปิดรับจองลูกค้าทุกช่างโดยอัตโนมัติ', 'Choose recurring weekly shop-closure days. The shop will be unavailable for all barbers on these days.')}</p>
-                <div className="barber-weekday-grid shop-closed-weekday-grid">
-                  {[
-                    tr('อาทิตย์', 'Sunday'), tr('จันทร์', 'Monday'), tr('อังคาร', 'Tuesday'),
-                    tr('พุธ', 'Wednesday'), tr('พฤหัสบดี', 'Thursday'), tr('ศุกร์', 'Friday'), tr('เสาร์', 'Saturday'),
-                  ].map((label, weekday) => {
-                    const checked = shopClosedDays.includes(weekday)
-                    return (
-                      <label className={`barber-weekday-option ${checked ? 'is-off' : ''}`} key={weekday}>
-                        <input type="checkbox" checked={checked} disabled={loading} onChange={event => handleShopClosedDayChange(weekday, event.target.checked)} />
-                        <span className="barber-weekday-check">{checked ? '✓' : '+'}</span>
-                        <strong>{label}</strong>
-                        <small>{checked ? tr('ร้านปิด', 'SHOP CLOSED') : tr('เปิดทำการ', 'OPEN')}</small>
-                      </label>
-                    )
-                  })}
+                <p>{tr('เลือกวันที่ต้องการปิดร้านได้หลายวัน วันที่เลือกจะปิดรับจองคิวของลูกค้าทุกช่าง ส่วนวันที่ไม่ได้เลือกจะเปิดให้จองตามปกติ', 'Select one or multiple specific dates to close the shop. Closed dates are unavailable for every barber; all other dates remain open.')}</p>
+                <div className="shop-closed-date-controls">
+                  <CalendarDatePicker value={closedDateDraft} onChange={setClosedDateDraft} language={language} min={bangkokDate()} label={tr('เลือกวันที่ปิดร้าน', 'Choose a shop closure date')} />
+                  <button type="button" className="primary-button" disabled={loading || !closedDateDraft || shopClosedDates.includes(closedDateDraft)} onClick={() => handleShopClosedDateChange(closedDateDraft, true)}>{tr('เพิ่มวันปิดร้าน', 'Add closed date')}</button>
                 </div>
-                <div className="barber-dayoff-footnote"><span>!</span>{tr('วันปิดร้านจะแสดงเป็น CLOSED ในตารางจองคิวของลูกค้า และปิดทุกช่างในวันนั้น', 'Shop closure days appear as CLOSED in customer booking and close every barber for that day.')}</div>
+                <div className="shop-closed-date-list">
+                  <div className="shop-closed-date-list-head"><strong>{tr('วันที่ปิดร้าน', 'CLOSED DATES')}</strong><span>{shopClosedDates.length.toString().padStart(2, '0')}</span></div>
+                  {shopClosedDates.length ? shopClosedDates.slice().sort().map(closedDate => (
+                    <div className="shop-closed-date-item" key={closedDate}>
+                      <span>{new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'long', timeZone: 'Asia/Bangkok' }).format(new Date(closedDate + 'T12:00:00+07:00'))}</span>
+                      <button type="button" className="secondary-button" disabled={loading} onClick={() => handleShopClosedDateChange(closedDate, false)}>{tr('ยกเลิกวันปิด', 'Remove')}</button>
+                    </div>
+                  )) : <p className="shop-closed-date-empty">{tr('ยังไม่มีวันที่ปิดร้าน ร้านเปิดรับจองตามปกติ', 'No closure dates set. The shop is open for bookings.')}</p>}
+                </div>
+                <div className="barber-dayoff-footnote"><span>!</span>{tr('วันที่กำหนดเป็นวันปิดจะแสดงสถานะร้านปิดในหน้าจองคิว และระบบจะป้องกันการจองทั้งจากลูกค้าและพนักงาน', 'Closed dates appear as CLOSED in booking schedules. The system blocks both customer and staff bookings on those dates.')}</div>
               </section>
             )}
             </>
