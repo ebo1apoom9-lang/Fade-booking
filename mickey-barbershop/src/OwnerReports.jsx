@@ -86,41 +86,6 @@ function OwnerReports({
         </div>
       </div>
 
-      <h3>{tr('บริการยอดนิยมแยกตามช่าง', 'Popular Services by Barber')}</h3>
-      <div className="owner-table-wrap">
-        <table className="owner-booking-table">
-          <thead>
-            <tr>
-              <th>{tr('บริการ', 'Service')}</th>
-              <th>{tr('ช่าง', 'Barber')}</th>
-              <th>{tr('จำนวนที่ให้บริการจริง', 'Completed')}</th>
-              <th>{tr('รายได้', 'Revenue')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {completedServicePerformance.map((item) => (
-              <tr key={`${item.service}-${item.barber}`}>
-                <td>{item.service}</td>
-                <td>{item.barber}</td>
-                <td>{item.count}</td>
-                <td>{money(item.revenue)}</td>
-              </tr>
-            ))}
-
-            {!completedServicePerformance.length && (
-              <tr>
-                <td colSpan={4}>
-                  {tr(
-                    'ยังไม่มีรายการ Completed สำหรับรายงาน',
-                    'No completed bookings available for reports yet.',
-                  )}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
       <p className="booking-note">
         {tr(
           'รายงานนี้นับเฉพาะคิว Completed และอ้างอิงรายการจองที่โหลดจากระบบ',
