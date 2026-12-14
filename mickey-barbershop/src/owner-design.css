@@ -424,3 +424,69 @@
 .app-shell:has(.staff-sidebar) .owner-reports-section .today-overview > .gold-text {
   font-family: 'JetBrains Mono', 'Noto Sans Thai', monospace;
 }
+/* Booking references: compact, readable, and consistent with Obsidian & Lime. */
+.booking-reference-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 13px 15px;
+  margin: 12px 0 16px;
+  border: 1px solid rgba(204,255,0,.28);
+  border-radius: 14px;
+  background: rgba(204,255,0,.055);
+}
+.booking-reference-card > span {
+  width: 100%;
+  color: rgba(235,235,235,.58);
+  font: 600 10px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: .12em;
+}
+.booking-reference-card > strong {
+  color: #ccff00;
+  font: 700 18px/1.2 'JetBrains Mono', monospace;
+  letter-spacing: .045em;
+}
+.booking-reference-card > button,
+.booking-reference-inline > button {
+  border: 1px solid rgba(204,255,0,.3);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #ccff00;
+  background: rgba(204,255,0,.08);
+  font: 600 11px 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+  cursor: pointer;
+}
+.booking-reference-card > button:hover,
+.booking-reference-inline > button:hover {
+  background: rgba(204,255,0,.16);
+}
+.booking-reference-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.booking-reference-inline > strong {
+  color: #ccff00;
+  font: 600 11px 'JetBrains Mono', monospace;
+}
+.booking-reference-inline > button {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.staff-booking-reference { margin: 0 0 12px; }
+.customer-history-table th:first-child,
+.customer-history-table td:first-child { min-width: 154px; }
+@media (max-width: 520px) {
+  .booking-reference-card { gap: 8px 10px; }
+  .booking-reference-card > strong { font-size: 16px; }
+  .customer-history-table th:first-child,
+  .customer-history-table td:first-child { min-width: 138px; }
+}
+
+.schedule-booking-reference {
+  color: #ccff00 !important;
+  font: 600 9px 'JetBrains Mono', monospace !important;
+  letter-spacing: .025em;
+}

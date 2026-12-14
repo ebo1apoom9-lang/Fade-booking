@@ -52,6 +52,25 @@ useEffect(() => {
   const tr = (thai, english) => {
   return language === 'th' ? thai : english
 }
+
+  async function copyBookingCode(code) {
+    if (!code) return
+    try {
+      await navigator.clipboard.writeText(code)
+      setMessage(tr('คัดลอกรหัสการจองแล้ว', 'Booking reference copied.'))
+    } catch {
+      const input = document.createElement('textarea')
+      input.value = code
+      input.setAttribute('readonly', '')
+      input.style.position = 'fixed'
+      input.style.opacity = '0'
+      document.body.appendChild(input)
+      input.select()
+      const copied = document.execCommand('copy')
+      input.remove()
+      setMessage(copied ? tr('คัดลอกรหัสการจองแล้ว', 'Booking reference copied.') : tr('ไม่สามารถคัดลอกรหัสได้', 'Could not copy the booking reference.'))
+    }
+  }
   const [mode, setMode] = useState('login')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
@@ -359,6 +378,7 @@ const loadBookings = useCallback(async () => {
     .from('bookings')
     .select(`
       id,
+      booking_code,
       created_at,
       service_name_snapshot,
       price_thb_snapshot,
@@ -388,6 +408,7 @@ useEffect(() => {
       .from('bookings')
             .select(`
         id,
+        booking_code,
         service_name_snapshot,
         price_thb_snapshot,
         duration_minutes_snapshot,
@@ -1570,6 +1591,7 @@ const renderStaffScheduleCell = (barber, hour) => {
       >
         <strong>{booking.customer?.full_name || tr('ลูกค้า', 'Customer')}</strong>
         <small>{booking.service_name_snapshot || '-'}</small>
+        {booking.booking_code && <small className="schedule-booking-reference">{booking.booking_code}</small>}
         {booking.source === 'Walk-in' && <small>{tr('Walk-in', 'Walk-in')}</small>}
       </button>
     )
@@ -2580,6 +2602,11 @@ const renderStaffScheduleCell = (barber, hour) => {
               {bookingResult && (
                 <div className="booking-success">
                   <h3>{tr('จองคิวสำเร็จ!', 'Booking Successful!')}</h3>
+                  {bookingResult.booking_code && <div className="booking-reference-card">
+                    <span>{tr('รหัสการจอง', 'BOOKING REFERENCE')}</span>
+                    <strong>{bookingResult.booking_code}</strong>
+                    <button type="button" onClick={() => copyBookingCode(bookingResult.booking_code)}>{tr('คัดลอกรหัส', 'Copy code')}</button>
+                  </div>}
                   <p>{tr('เวลา:', 'Time:')} {formatDateTime(bookingResult.starts_at, language)}</p>
                   <p>{tr('ระบบจัดการคำขอจองเรียบร้อยแล้ว', 'Your booking has been processed successfully.')}</p>
                 </div>
@@ -2615,6 +2642,7 @@ const renderStaffScheduleCell = (barber, hour) => {
     <table className="customer-history-table">
     <thead>
       <tr>
+       <th>{tr('รหัสการจอง', 'Reference')}</th>
        <th>{tr('วันที่', 'Date')}</th>
 <th>{tr('เวลา', 'Time')}</th>
 <th>{tr('บริการ', 'Service')}</th>
@@ -2627,6 +2655,7 @@ const renderStaffScheduleCell = (barber, hour) => {
     <tbody>
       {bookings.map((booking) => (
         <tr key={booking.id}>
+          <td><div className="booking-reference-inline"><strong>{booking.booking_code || '-'}</strong>{booking.booking_code && <button type="button" onClick={() => copyBookingCode(booking.booking_code)} aria-label={tr('คัดลอกรหัสการจอง', 'Copy booking reference')} title={tr('คัดลอกรหัส', 'Copy code')}>⧉</button>}</div></td>
           <td>
             {new Date(booking.starts_at).toLocaleDateString(language === 'th' ? 'th-TH' : 'en-GB', {
               day: 'numeric',
@@ -2829,6 +2858,11 @@ const renderStaffScheduleCell = (barber, hour) => {
               <span className="gold-text">BOOKING DETAILS</span>
               <h2>{selectedStaffBooking.customer?.full_name || tr('ลูกค้า', 'Customer')}</h2>
               <div className="staff-booking-details">
+                {selectedStaffBooking.booking_code && <div className="booking-reference-card staff-booking-reference">
+                  <span>{tr('รหัสการจอง', 'BOOKING REFERENCE')}</span>
+                  <strong>{selectedStaffBooking.booking_code}</strong>
+                  <button type="button" onClick={() => copyBookingCode(selectedStaffBooking.booking_code)}>{tr('คัดลอกรหัส', 'Copy code')}</button>
+                </div>}
                 <p><b>{tr('บริการ', 'Service')}:</b> {selectedStaffBooking.service_name_snapshot || '-'}</p>
                 <p><b>{tr('ช่าง', 'Barber')}:</b> {selectedStaffBooking.barber?.full_name || '-'}</p>
                 <p><b>{tr('เวลา', 'Time')}:</b> {formatDateTime(selectedStaffBooking.starts_at, language)}</p>
