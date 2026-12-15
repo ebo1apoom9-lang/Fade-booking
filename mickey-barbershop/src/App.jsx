@@ -8,6 +8,8 @@ import CalendarDatePicker from './CalendarDatePicker'
 import WorkspaceHeading from './WorkspaceHeading'
 import StaffNavigation from './StaffNavigation'
 import OwnerReports from './OwnerReports'
+import PromptPayPayment from './PromptPayPayment'
+import OwnerPaymentReview, { OwnerPaymentSettings } from './OwnerPaymentReview'
 
 const ProductsPage = lazy(() => import('./ProductsPage'))
 const StockPage = lazy(() => import('./StockPage'))
@@ -1817,15 +1819,6 @@ const renderStaffScheduleCell = (barber, hour) => {
                 <span className="social-auth-icon google-auth-icon" aria-hidden="true">G</span>
                 <span>{loading ? tr('กำลังเชื่อมต่อ...', 'Connecting...') : tr('ดำเนินการต่อด้วย Google', 'Continue with Google')}</span>
               </button>
-              <button
-                type="button"
-                className="social-auth-button apple-auth-button"
-                onClick={handleAppleLogin}
-                disabled={loading}
-              >
-                <span className="social-auth-icon apple-auth-icon" aria-hidden="true"></span>
-                <span>{loading ? tr('กำลังเชื่อมต่อ...', 'Connecting...') : tr('ดำเนินการต่อด้วย Apple', 'Continue with Apple')}</span>
-              </button>
             </div>
 
             {message && <p className="auth-message" role="alert">{message}</p>}
@@ -1899,6 +1892,8 @@ const renderStaffScheduleCell = (barber, hour) => {
               </div>
 
             </section>
+            <OwnerPaymentSettings tr={tr} />
+            <OwnerPaymentReview tr={tr} />
               </>
             )}
 
@@ -2616,6 +2611,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                   <p>{tr('ระบบจัดการคำขอจองเรียบร้อยแล้ว', 'Your booking has been processed successfully.')}</p>
                 </div>
               )}
+              {bookingResult?.booking_id && <PromptPayPayment bookingId={bookingResult.booking_id} tr={tr} onSubmitted={loadBookings} />}
             </section>
 
           </>
