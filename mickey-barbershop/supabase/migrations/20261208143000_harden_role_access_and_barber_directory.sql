@@ -1,6 +1,9 @@
 ﻿-- Harden role-based access to bookings, customers, and barber directory.
 -- This migration records the security hardening already applied to the live project.
 
+alter table public.profiles
+  add column if not exists avatar_url text;
+
 create table if not exists public.barber_directory (
   id uuid primary key references public.profiles(id) on delete cascade,
   full_name text not null,
