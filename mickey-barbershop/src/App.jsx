@@ -1825,7 +1825,8 @@ const renderStaffScheduleCell = (barber, hour) => {
             </div>
 
             {message && <p className="auth-message" role="alert">{message}</p>}
-          </section>
+            </section>
+          </div>
         )}
 
         {user && (isOwner || isBarber) && (route === '/owner' || route === '/barber') && (
