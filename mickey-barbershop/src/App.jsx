@@ -15,6 +15,7 @@ import GlassRefractionBackdrop from './GlassRefractionBackdrop'
 const ProductsPage = lazy(() => import('./ProductsPage'))
 const StockPage = lazy(() => import('./StockPage'))
 const PaymentProvidersPage = lazy(() => import('./PaymentProvidersPage'))
+const ServiceManagementPage = lazy(() => import('./ServiceManagementPage'))
 function App() {
   const [user, setUser] = useState(null)
   const [customer, setCustomer] = useState(null)
@@ -2284,6 +2285,11 @@ const renderStaffScheduleCell = (barber, hour) => {
                 <span className="gold-text">SHOP SETTINGS</span>
                 <h2>{tr('ตั้งค่าร้าน', 'Shop Settings')}</h2>
                 <p>{tr('เลือกวันที่ต้องการปิดร้านได้หลายวัน วันที่เลือกจะปิดรับจองคิวของลูกค้าทุกช่าง ส่วนวันที่ไม่ได้เลือกจะเปิดให้จองตามปกติ', 'Select one or multiple specific dates to close the shop. Closed dates are unavailable for every barber; all other dates remain open.')}</p>
+                <button type="button" className="shop-settings-service-card" onClick={() => setActiveStaffPage('services') }>
+                  <span className="service-card-icon" aria-hidden="true">✂</span>
+                  <span><strong>{tr('จัดการบริการ', 'Service Management')}</strong><small>{tr('แก้ไขชื่อ ราคา ระยะเวลา รายละเอียด และบริการเสริมส่วนกลาง', 'Edit names, prices, duration, service details and global add-ons.')}</small></span>
+                  <span className="service-card-arrow" aria-hidden="true">→</span>
+                </button>
                 <div className="shop-closed-date-controls">
                   <CalendarDatePicker value={closedDateDraft} onChange={setClosedDateDraft} language={language} min={bangkokDate()} label={tr('เลือกวันที่ปิดร้าน', 'Choose a shop closure date')} />
                   <button type="button" className="primary-button" disabled={loading || !closedDateDraft || shopClosedDates.includes(closedDateDraft)} onClick={() => handleShopClosedDateChange(closedDateDraft, true)}>{tr('เพิ่มวันปิดร้าน', 'Add closed date')}</button>
@@ -2300,6 +2306,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 <div className="barber-dayoff-footnote"><span>!</span>{tr('วันที่กำหนดเป็นวันปิดจะแสดงสถานะร้านปิดในหน้าจองคิว และระบบจะป้องกันการจองทั้งจากลูกค้าและพนักงาน', 'Closed dates appear as CLOSED in booking schedules. The system blocks both customer and staff bookings on those dates.')}</div>
               </section>
             )}
+            {activeStaffPage === 'services' && (<Suspense fallback={<StaffPageSkeleton />}><ServiceManagementPage tr={tr} onBack={() => setActiveStaffPage('settings')} /></Suspense>)}
             </>
           )}
 

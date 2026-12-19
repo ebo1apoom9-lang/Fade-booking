@@ -1,0 +1,49 @@
+.service-management-page { max-width: 1240px; margin: 0 auto 2rem; }
+.service-management-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1.25rem; margin-bottom:1.5rem; }
+.service-management-heading h2 { margin:.35rem 0; }
+.service-management-heading p { color:var(--text-secondary,rgba(235,235,235,.6)); margin:0; }
+.service-management-tabs { display:flex; gap:.65rem; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:1.25rem; }
+.service-management-tabs button { background:transparent; color:inherit; border:0; border-bottom:2px solid transparent; padding:.85rem 1rem; cursor:pointer; }
+.service-management-tabs button.active { color:#ccff00; border-bottom-color:#ccff00; }
+.service-management-tabs span { display:inline-flex; margin-left:.4rem; padding:.1rem .45rem; border-radius:999px; background:rgba(255,255,255,.08); font-size:.75rem; }
+.service-management-notice { padding:.75rem 1rem; border:1px solid rgba(204,255,0,.25); background:rgba(204,255,0,.06); border-radius:12px; color:var(--text-primary,#ebebeb); }
+.service-management-layout { display:grid; grid-template-columns:minmax(260px,.9fr) minmax(320px,1.1fr); gap:1.25rem; align-items:start; }
+.service-management-list,.service-management-form { border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.025); border-radius:18px; padding:1rem; min-width:0; }
+.service-management-list-head { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:.8rem; }
+.service-management-list-head strong { font-size:.78rem; letter-spacing:.08em; color:rgba(235,235,235,.65); }
+.service-management-list-head button,.service-management-item-actions button { border:1px solid rgba(204,255,0,.28); color:#ccff00; background:rgba(204,255,0,.06); border-radius:9px; padding:.5rem .7rem; cursor:pointer; }
+.service-management-item { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.9rem 0; border-top:1px solid rgba(255,255,255,.08); }
+.service-management-item.selected { background:rgba(204,255,0,.045); margin:0 -.5rem; padding:.9rem .5rem; border-radius:10px; }
+.service-management-item-copy { display:flex; flex-direction:column; gap:.25rem; min-width:0; }
+.service-management-item-copy strong { overflow-wrap:anywhere; }
+.service-management-item-copy span,.service-management-item-copy small { color:rgba(235,235,235,.58); font-size:.82rem; }
+.service-management-item-copy small { font-size:.72rem; }
+.service-management-item-actions { display:flex; gap:.4rem; flex-shrink:0; }
+.service-management-item-actions button { font-size:.76rem; padding:.4rem .55rem; }
+.service-management-item-actions button.danger { border-color:rgba(255,100,100,.28); color:#ff9a9a; background:rgba(255,80,80,.06); }
+.service-management-form { display:flex; flex-direction:column; gap:.85rem; }
+.service-management-form h3 { margin:0 0 .2rem; }
+.service-management-form label { display:flex; flex-direction:column; gap:.4rem; color:rgba(235,235,235,.78); font-size:.86rem; }
+.service-management-form input:not([type=checkbox]),.service-management-form textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid rgba(255,255,255,.13); border-radius:10px; padding:.75rem .85rem; background:rgba(0,0,0,.28); color:#ebebeb; font:inherit; }
+.service-management-form textarea { resize:vertical; }
+.service-management-fields { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.service-management-check { display:flex!important; flex-direction:row!important; align-items:center; gap:.6rem!important; }
+.service-management-check input { accent-color:#ccff00; width:16px; height:16px; }
+.service-management-service-options { display:flex; flex-direction:column; gap:.65rem; border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:.85rem; max-height:230px; overflow:auto; }
+.service-management-service-options legend { padding:0 .35rem; color:rgba(235,235,235,.7); font-size:.82rem; }
+.service-management-form-actions { display:flex; gap:.6rem; flex-wrap:wrap; }
+.service-management-form-actions button { border:1px solid #ccff00; background:#ccff00; color:#080808; border-radius:10px; padding:.7rem 1rem; font-weight:700; cursor:pointer; }
+.service-management-form-actions button.secondary-button { background:transparent; color:#ebebeb; border-color:rgba(255,255,255,.18); }
+.service-management-hint { color:rgba(235,235,235,.55); font-size:.8rem; line-height:1.6; }
+.shop-settings-service-card { display:flex; align-items:center; gap:1rem; width:100%; text-align:left; padding:1.1rem; margin:1.25rem 0; border:1px solid rgba(204,255,0,.22); border-radius:16px; background:linear-gradient(110deg,rgba(204,255,0,.075),rgba(255,255,255,.025)); color:#ebebeb; cursor:pointer; }
+.shop-settings-service-card .service-card-icon { display:grid; place-items:center; width:46px; height:46px; flex-shrink:0; border-radius:13px; background:rgba(204,255,0,.12); color:#ccff00; font-size:1.35rem; }
+.shop-settings-service-card strong,.shop-settings-service-card small { display:block; }
+.shop-settings-service-card small { margin-top:.25rem; color:rgba(235,235,235,.58); }
+.shop-settings-service-card .service-card-arrow { margin-left:auto; color:#ccff00; font-size:1.25rem; }
+@media(max-width:760px) {
+  .service-management-heading { flex-direction:column; }
+  .service-management-layout { grid-template-columns:1fr; }
+  .service-management-item { align-items:flex-start; }
+  .service-management-item-actions { flex-direction:column; }
+  .service-management-fields { grid-template-columns:1fr 1fr; }
+}
