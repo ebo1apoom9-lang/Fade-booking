@@ -269,6 +269,164 @@
   font-size: 0.9rem;
 }
 
+/* Owner payment history filters ------------------------------------------ */
+
+.payment-history-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(160px, .7fr);
+  gap: .85rem;
+  margin-top: 1.15rem;
+  padding: 1rem;
+  border: 1px solid var(--ol-border, rgba(255,255,255,.1));
+  border-radius: 1rem;
+  background: rgba(255,255,255,.025);
+}
+
+.payment-filter-field {
+  display: grid;
+  gap: .45rem;
+  color: var(--ol-secondary, rgba(235,235,235,.65));
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.payment-filter-field input,
+.payment-filter-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem .8rem;
+  color: var(--ol-text, #ebebeb);
+  color-scheme: dark;
+  border: 1px solid var(--ol-border, rgba(255,255,255,.14));
+  border-radius: .7rem;
+  background: #10110f;
+}
+
+.payment-history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  margin: .9rem 0 1rem;
+}
+
+.payment-summary-card {
+  display: grid;
+  gap: .3rem;
+  min-width: 0;
+  padding: .95rem;
+  text-align: left;
+  color: var(--ol-text, #ebebeb);
+  border: 1px solid var(--ol-border, rgba(255,255,255,.1));
+  border-radius: .9rem;
+  background: rgba(255,255,255,.025);
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.payment-summary-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(204,255,0,.35);
+}
+
+.payment-summary-card.is-active {
+  border-color: var(--ol-lime, #ccff00);
+  background: rgba(204,255,0,.065);
+  box-shadow: inset 0 0 0 1px rgba(204,255,0,.12);
+}
+
+.payment-summary-card span {
+  color: var(--ol-secondary, rgba(235,235,235,.65));
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.payment-summary-card strong {
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-summary-card small {
+  overflow: hidden;
+  color: var(--ol-secondary, rgba(235,235,235,.6));
+  font-size: .78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-summary-card.is-approved strong { color: #9be6ad; }
+.payment-summary-card.is-rejected strong { color: #ffaaa0; }
+.payment-summary-card.is-expired strong { color: #f1cf79; }
+
+.payment-history-table-wrap {
+  display: grid;
+  gap: .7rem;
+}
+
+.payment-history-empty {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--ol-border, rgba(255,255,255,.16));
+  border-radius: .9rem;
+  color: var(--ol-secondary, rgba(235,235,235,.65));
+}
+
+.payment-history-empty strong {
+  color: var(--ol-text, #ebebeb);
+}
+
+.payment-history-main {
+  min-width: 0;
+}
+
+.payment-history-note {
+  overflow-wrap: anywhere;
+  font-size: .82rem;
+}
+
+.payment-history-item {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.payment-history-item .payment-status-badge {
+  justify-self: start;
+}
+
+@media (max-width: 700px) {
+  .payment-history-filters {
+    grid-template-columns: 1fr 1fr;
+    padding: .8rem;
+  }
+
+  .payment-history-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+  }
+
+  .payment-summary-card {
+    padding: .8rem;
+  }
+
+  .payment-history-item {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .payment-history-item .payment-status-badge {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 380px) {
+  .payment-history-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Reject modal ------------------------------------------------------------ */
 
 .payment-modal-backdrop {
