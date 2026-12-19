@@ -47,6 +47,7 @@ export function OwnerPaymentSettings({ tr }) {
 
 export default function OwnerPaymentReview({ tr }) {
   const [payments, setPayments] = useState([])
+  const [paymentHistory, setPaymentHistory] = useState([])
   const [loading, setLoading] = useState(true)
   const [reviewing, setReviewing] = useState('')
   const [message, setMessage] = useState('')
@@ -56,9 +57,13 @@ export default function OwnerPaymentReview({ tr }) {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const { data, error } = await supabase.from('booking_payments').select('id,booking_id,amount_thb,method,status,slip_path,note,submitted_at').eq('status', 'Submitted').order('submitted_at', { ascending: true })
+      const [{ data, error }, { data: historyData, error: historyError }] = await Promise.all([
+        supabase.from('booking_payments').select('id,booking_id,amount_thb,method,status,slip_path,note,submitted_at').eq('status', 'Submitted').order('submitted_at', { ascending: true }),
+        supabase.from('booking_payments').select('id,booking_id,amount_thb,method,status,slip_path,note,submitted_at,reviewed_by,reviewed_at').in('status', ['Approved', 'Rejected', 'Expired']).order('reviewed_at', { ascending: false }).limit(50),
+      ])
       if (error) throw error
-      const enriched = await Promise.all((data || []).map(async (payment) => {
+      if (historyError) throw historyError
+      const enrichPayments = async (rows) => Promise.all((rows || []).map(async (payment) => {
         const { data: booking } = await supabase.from('bookings').select('booking_code,starts_at,service_name_snapshot,customers(full_name,phone)').eq('id', payment.booking_id).maybeSingle()
         let slipUrl = ''
         if (payment.slip_path) {
@@ -67,7 +72,9 @@ export default function OwnerPaymentReview({ tr }) {
         }
         return { ...payment, booking, slipUrl }
       }))
+      const [enriched, enrichedHistory] = await Promise.all([enrichPayments(data), enrichPayments(historyData)])
       setPayments(enriched)
+      setPaymentHistory(enrichedHistory)
     } catch (error) { setMessage(error.message) } finally { setLoading(false) }
   }, [])
   useEffect(() => { load() }, [load])
@@ -92,6 +99,18 @@ export default function OwnerPaymentReview({ tr }) {
         <div><strong>{payment.booking?.booking_code || payment.booking_id}</strong><p>{payment.booking?.customers?.full_name || '-'} · {payment.booking?.customers?.phone || '-'}</p><p>{payment.booking?.service_name_snapshot || '-'} · ฿{Number(payment.amount_thb).toLocaleString('th-TH')}</p></div>
         {payment.slipUrl ? <a href={payment.slipUrl} target="_blank" rel="noreferrer">{t('เปิดสลิป', 'Open slip')}</a> : <span>{t('ไม่พบไฟล์สลิป', 'Slip unavailable')}</span>}
         <div className="payment-review-actions"><button type="button" onClick={() => review(payment, 'approve')} disabled={reviewing === payment.id}>{t('อนุมัติ', 'Approve')}</button><button type="button" className="secondary" onClick={() => setRejectTarget(payment)} disabled={reviewing === payment.id}>{t('ปฏิเสธ', 'Reject')}</button></div>
+      </article>)}
+    </div>
+    <div className="payment-history-heading">
+      <div><span className="gold-text">PAYMENT HISTORY</span><h3>{t('ประวัติการตรวจสอบสลิป', 'Payment review history')}</h3></div>
+      <span className="payment-history-count">{paymentHistory.length} {t('รายการล่าสุด', 'recent records')}</span>
+    </div>
+    {!loading && paymentHistory.length === 0 && <p className="booking-note">{t('ยังไม่มีประวัติการตรวจสอบ', 'No payment review history yet.')}</p>}
+    <div className="payment-review-list payment-history-list">
+      {paymentHistory.map((payment) => <article className="payment-review-item payment-history-item" key={payment.id}>
+        <div><strong>{payment.booking?.booking_code || payment.booking_id}</strong><p>{payment.booking?.customers?.full_name || '-'} · {payment.booking?.service_name_snapshot || '-'}</p><p>฿{Number(payment.amount_thb).toLocaleString('th-TH')} · {payment.reviewed_at ? new Date(payment.reviewed_at).toLocaleString('th-TH') : '-'}</p></div>
+        <span className={`payment-status-badge status-${String(payment.status || '').toLowerCase()}`}>{payment.status === 'Approved' ? t('อนุมัติแล้ว', 'Approved') : payment.status === 'Rejected' ? t('ปฏิเสธแล้ว', 'Rejected') : t('หมดอายุ', 'Expired')}</span>
+        {payment.slipUrl ? <a href={payment.slipUrl} target="_blank" rel="noreferrer">{t('เปิดสลิป', 'Open slip')}</a> : <span>{t('ไม่พบไฟล์สลิป', 'Slip unavailable')}</span>}
       </article>)}
     </div>
     {message && <p className="auth-message" role="alert">{message}</p>}
