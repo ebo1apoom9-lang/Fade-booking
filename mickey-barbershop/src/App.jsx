@@ -1896,8 +1896,13 @@ const renderStaffScheduleCell = (barber, hour) => {
               </div>
 
             </section>
-            <OwnerPaymentSettings tr={tr} />
-            <OwnerPaymentReview tr={tr} />
+              </>
+            )}
+
+            {activeStaffPage === 'payment-review' && (
+              <>
+                <OwnerPaymentSettings tr={tr} />
+                <OwnerPaymentReview tr={tr} />
               </>
             )}
 

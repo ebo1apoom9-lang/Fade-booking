@@ -71,6 +71,17 @@ function StaffNavigation({ isBarber, isOwner, mobileSidebarOpen, setMobileSideba
       </a>
 
       <a
+        href="#payment-review"
+        className={activeStaffPage === 'payment-review' ? 'active' : ''}
+        onClick={(e) => {
+          e.preventDefault()
+          setActiveStaffPage('payment-review')
+        }}
+      >
+        {tr('ตรวจสอบสลิป', 'Payment Review')}
+      </a>
+
+      <a
         href="#customers"
         className={activeStaffPage === 'customers' ? 'active' : ''}
         onClick={(e) => {
