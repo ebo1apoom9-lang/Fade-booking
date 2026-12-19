@@ -12,15 +12,16 @@ const validPng = Buffer.from(
   'base64',
 )
 
-test.describe('FADE PromptPay deposit workflow', () => {
+test.describe('FADE PromptPay full-service payment workflow', () => {
   test.skip(!hasPaymentE2EConfig, 'Set E2E_CUSTOMER_STORAGE, E2E_OWNER_STORAGE and E2E_BOOKING_CODE for staging E2E.')
 
   test('customer sees QR, uploads a slip, and receives submitted state', async ({ browser }) => {
     const context = await browser.newContext({ storageState: customerStorage })
+    await context.addInitScript(() => localStorage.setItem('mickey-language', 'en'))
     const page = await context.newPage()
     await page.goto('/booking')
 
-    const payment = page.getByRole('heading', { name: /ชำระมัดจำเพื่อยืนยันคิว|Pay deposit to confirm your booking/i })
+    const payment = page.getByRole('heading', { name: /Pay the full service amount/i })
     await expect(payment).toBeVisible()
     await expect(page.locator('svg[aria-label="PromptPay QR"]')).toBeVisible()
     await expect(page.getByText(/เหลือเวลา|Time left/i)).toBeVisible()

@@ -1548,7 +1548,7 @@ const isCustomerSlotAvailable = (barberId, hour) => {
 const getScheduleBooking = (barberId, hour) => {
   return scheduleBookings.find((booking) => {
     if (booking.barber_id !== barberId) return false
-    if (['Cancelled', 'No Show'].includes(booking.status)) return false
+    if (['Cancelled', 'Expired', 'No Show'].includes(booking.status)) return false
 
     const start = new Date(booking.starts_at)
     const end = new Date(booking.ends_at)

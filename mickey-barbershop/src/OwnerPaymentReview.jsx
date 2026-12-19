@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import RejectPaymentModal from './RejectPaymentModal'
 
-const initialSettings = { enabled: false, promptpay_id: '', deposit_amount_thb: 0, hold_minutes: 15 }
+const initialSettings = { enabled: false, promptpay_id: '' }
 
 export function OwnerPaymentSettings({ tr }) {
   const [settings, setSettings] = useState(initialSettings)
@@ -13,7 +13,7 @@ export function OwnerPaymentSettings({ tr }) {
 
   const load = useCallback(async () => {
     setLoading(true)
-    const { data, error } = await supabase.from('payment_settings').select('enabled,promptpay_id,deposit_amount_thb,hold_minutes').eq('id', true).maybeSingle()
+    const { data, error } = await supabase.from('payment_settings').select('enabled,promptpay_id').eq('id', true).maybeSingle()
     if (error) setMessage(error.message)
     else if (data) setSettings({ ...initialSettings, ...data })
     setLoading(false)
@@ -22,24 +22,36 @@ export function OwnerPaymentSettings({ tr }) {
 
   async function save(event) {
     event.preventDefault()
-    setSaving(true); setMessage('')
+    setSaving(true)
+    setMessage('')
     try {
-      if (settings.enabled && (!settings.promptpay_id || Number(settings.deposit_amount_thb) <= 0)) throw new Error(t('กรุณากรอก PromptPay ID และยอดมัดจำ', 'PromptPay ID and deposit amount are required.'))
-      const { error } = await supabase.from('payment_settings').upsert({ id: true, enabled: Boolean(settings.enabled), promptpay_id: settings.promptpay_id.trim() || null, deposit_amount_thb: Number(settings.deposit_amount_thb) || 0, hold_minutes: Number(settings.hold_minutes) || 15, updated_at: new Date().toISOString() })
+      const promptpayId = settings.promptpay_id.trim()
+      if (settings.enabled && !promptpayId) {
+        throw new Error(t('\u0e01\u0e23\u0e38\u0e13\u0e32\u0e01\u0e23\u0e2d\u0e01 PromptPay ID', 'PromptPay ID is required when PromptPay is enabled.'))
+      }
+      const { error } = await supabase.from('payment_settings').upsert({
+        id: true,
+        enabled: Boolean(settings.enabled),
+        promptpay_id: promptpayId || null,
+        updated_at: new Date().toISOString(),
+      })
       if (error) throw error
-      setMessage(t('บันทึกการตั้งค่ามัดจำแล้ว', 'Deposit settings saved.'))
-    } catch (error) { setMessage(error.message) } finally { setSaving(false) }
+      setMessage(t('\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e01\u0e32\u0e23\u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32 PromptPay \u0e41\u0e25\u0e49\u0e27', 'PromptPay settings saved.'))
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return <section className="payment-card auth-card">
     <span className="gold-text">PROMPTPAY SETTINGS</span>
-    <h3>{t('ตั้งค่ามัดจำการจอง', 'Booking deposit settings')}</h3>
+    <h3>{t('\u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32\u0e01\u0e32\u0e23\u0e42\u0e2d\u0e19\u0e01\u0e48\u0e2d\u0e19\u0e08\u0e2d\u0e07', 'Pre-booking PromptPay settings')}</h3>
     <form className="payment-settings-form" onSubmit={save}>
-      <label className="payment-toggle"><input type="checkbox" checked={Boolean(settings.enabled)} onChange={(event) => setSettings((prev) => ({ ...prev, enabled: event.target.checked }))} disabled={loading || saving} /> {t('เปิดใช้งานมัดจำ PromptPay', 'Enable PromptPay deposit')}</label>
-      <label>{t('PromptPay ID (เบอร์โทรหรือเลขบัตรประชาชน)', 'PromptPay ID (phone or national ID)')}<input value={settings.promptpay_id || ''} onChange={(event) => setSettings((prev) => ({ ...prev, promptpay_id: event.target.value }))} placeholder="08XXXXXXXX" disabled={saving} /></label>
-      <label>{t('ยอดมัดจำ (บาท)', 'Deposit amount (THB)')}<input type="number" min="1" value={settings.deposit_amount_thb} onChange={(event) => setSettings((prev) => ({ ...prev, deposit_amount_thb: event.target.value }))} disabled={saving} /></label>
-      <label>{t('เวลาถือคิว (นาที)', 'Hold time (minutes)')}<input type="number" min="5" max="1440" value={settings.hold_minutes} onChange={(event) => setSettings((prev) => ({ ...prev, hold_minutes: event.target.value }))} disabled={saving} /></label>
-      <button type="submit" disabled={loading || saving}>{saving ? t('กำลังบันทึก...', 'Saving...') : t('บันทึกการตั้งค่า', 'Save settings')}</button>
+      <label className="payment-toggle"><input type="checkbox" checked={Boolean(settings.enabled)} onChange={(event) => setSettings((prev) => ({ ...prev, enabled: event.target.checked }))} disabled={loading || saving} /> {t('\u0e40\u0e1b\u0e34\u0e14\u0e43\u0e2b\u0e49\u0e0a\u0e33\u0e23\u0e30\u0e40\u0e07\u0e34\u0e19\u0e40\u0e15\u0e47\u0e21\u0e08\u0e33\u0e19\u0e27\u0e19\u0e1c\u0e48\u0e32\u0e19 PromptPay \u0e01\u0e48\u0e2d\u0e19\u0e08\u0e2d\u0e07', 'Enable full payment via PromptPay before booking')}</label>
+      <label>{t('\u0e23\u0e2b\u0e31\u0e2a PromptPay (\u0e40\u0e1a\u0e2d\u0e23\u0e4c\u0e42\u0e17\u0e23\u0e2b\u0e23\u0e37\u0e2d\u0e40\u0e25\u0e02\u0e1a\u0e31\u0e15\u0e23\u0e1b\u0e23\u0e30\u0e0a\u0e32\u0e0a\u0e19)', 'PromptPay ID (phone or national ID)')}<input value={settings.promptpay_id || ''} onChange={(event) => setSettings((prev) => ({ ...prev, promptpay_id: event.target.value }))} placeholder="08XXXXXXXX" disabled={saving} /></label>
+      <p className="booking-note">{t('\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e40\u0e1b\u0e34\u0e14\u0e23\u0e30\u0e1a\u0e1a QR \u0e08\u0e30\u0e04\u0e33\u0e19\u0e27\u0e13\u0e22\u0e2d\u0e14\u0e40\u0e15\u0e47\u0e21\u0e15\u0e32\u0e21\u0e23\u0e32\u0e04\u0e32\u0e1a\u0e23\u0e34\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e25\u0e39\u0e01\u0e04\u0e49\u0e32\u0e40\u0e25\u0e37\u0e2d\u0e01 \u0e40\u0e21\u0e37\u0e48\u0e2d\u0e1b\u0e34\u0e14\u0e23\u0e30\u0e1a\u0e1a QR \u0e08\u0e30\u0e08\u0e2d\u0e07\u0e44\u0e14\u0e49\u0e42\u0e14\u0e22\u0e44\u0e21\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e42\u0e2d\u0e19\u0e01\u0e48\u0e2d\u0e19 \u0e41\u0e25\u0e30\u0e0a\u0e33\u0e23\u0e30\u0e17\u0e35\u0e48\u0e23\u0e49\u0e32\u0e19', 'When enabled, the QR amount is calculated from the selected service price. When disabled, customers can book without pre-paying and settle at the shop.')}</p>
+      <button type="submit" disabled={loading || saving}>{saving ? t('\u0e01\u0e33\u0e25\u0e31\u0e07\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01...', 'Saving...') : t('\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e01\u0e32\u0e23\u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32', 'Save settings')}</button>
     </form>
     {message && <p className="auth-message" role="alert">{message}</p>}
   </section>
@@ -130,6 +142,7 @@ export default function OwnerPaymentReview({ tr }) {
     'In Progress': t('\u0e01\u0e33\u0e25\u0e31\u0e07\u0e43\u0e2b\u0e49\u0e1a\u0e23\u0e34\u0e01\u0e32\u0e23', 'In Progress'),
     Completed: t('\u0e40\u0e2a\u0e23\u0e47\u0e08\u0e2a\u0e34\u0e49\u0e19', 'Completed'),
     Cancelled: t('\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01\u0e41\u0e25\u0e49\u0e27', 'Cancelled'),
+    Expired: t('\u0e2b\u0e21\u0e14\u0e2d\u0e32\u0e22\u0e38', 'Expired'),
     'No Show': t('\u0e44\u0e21\u0e48\u0e21\u0e32\u0e15\u0e32\u0e21\u0e19\u0e31\u0e14', 'No Show'),
   })[status] || status || '-'
   const bookingPaymentStatusLabel = (status) => ({
