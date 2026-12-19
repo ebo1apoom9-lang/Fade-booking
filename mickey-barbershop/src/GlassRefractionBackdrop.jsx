@@ -26,7 +26,6 @@ export default function GlassRefractionBackdrop() {
     if (!host || !canvas || !ctx) return undefined
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const pointer = { x: 0, y: 0 }
     let width = 0
     let height = 0
     let frame = 0
@@ -49,8 +48,8 @@ export default function GlassRefractionBackdrop() {
       ctx.fillStyle = '#070806'
       ctx.fillRect(0, 0, width, height)
 
-      const cx = width * (0.5 + pointer.x * 0.035)
-      const cy = height * (0.5 + pointer.y * 0.035)
+      const cx = width * 0.5
+      const cy = height * 0.5
       const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(width, height) * 0.72)
       glow.addColorStop(0, 'rgba(204,255,0,0.105)')
       glow.addColorStop(0.42, 'rgba(16,185,129,0.055)')
@@ -67,7 +66,7 @@ export default function GlassRefractionBackdrop() {
         const y = cy + Math.cos(phase * 0.78) * 23
         const prismWidth = Math.min(width * (width < 620 ? 0.19 : 0.09), 96) * (0.86 + depth * 0.18)
         const prismHeight = Math.min(height * 0.58, 410) * (0.88 + depth * 0.12)
-        const rotation = -0.34 + Math.sin(phase * 0.55) * 0.07 + pointer.x * 0.045
+        const rotation = -0.34 + Math.sin(phase * 0.55) * 0.07
 
         ctx.save()
         ctx.translate(x, y)
@@ -101,28 +100,13 @@ export default function GlassRefractionBackdrop() {
       animationId = window.requestAnimationFrame(animate)
     }
 
-    const onPointerMove = (event) => {
-      if (event.pointerType === 'touch') return
-      const rect = host.getBoundingClientRect()
-      pointer.x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2))
-      pointer.y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2))
-    }
-    const onPointerLeave = () => {
-      pointer.x = 0
-      pointer.y = 0
-    }
-
     const observer = new ResizeObserver(resize)
     observer.observe(host)
-    host.addEventListener('pointermove', onPointerMove, { passive: true })
-    host.addEventListener('pointerleave', onPointerLeave)
     resize()
     if (!reducedMotion) animationId = window.requestAnimationFrame(animate)
 
     return () => {
       observer.disconnect()
-      host.removeEventListener('pointermove', onPointerMove)
-      host.removeEventListener('pointerleave', onPointerLeave)
       window.cancelAnimationFrame(animationId)
     }
   }, [])

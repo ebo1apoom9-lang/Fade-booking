@@ -30,7 +30,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  pointer-events: auto;
+  pointer-events: none;
   background: #070806;
 }
 .login-glass-canvas,
@@ -58,9 +58,12 @@
   z-index: 2;
   width: min(100% - 32px, 520px) !important;
   margin: 24px auto !important;
-  background: linear-gradient(145deg, rgba(18,20,17,.78), rgba(8,9,8,.83)) !important;
-  border-color: rgba(255,255,255,.15) !important;
-  box-shadow: 0 28px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.07) !important;
+  background: linear-gradient(145deg, rgba(18,20,17,.34), rgba(8,9,8,.43)) !important;
+  border-color: rgba(255,255,255,.22) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+  box-shadow: 0 28px 90px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  animation: loginCardEnter .7s cubic-bezier(.2,.75,.2,1) both, loginCardFloat 7s ease-in-out .7s infinite;
 }
 .login-glass-scene .signin-card::before {
   background: radial-gradient(circle, rgba(204,255,0,.16), transparent 70%);
@@ -86,6 +89,10 @@
     width: min(100% - 28px, 520px) !important;
     margin: 20px auto !important;
   }
+}
+@keyframes loginCardFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .login-glass-scene .signin-card { animation: none !important; }
