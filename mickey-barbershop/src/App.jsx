@@ -10,6 +10,7 @@ import StaffNavigation from './StaffNavigation'
 import OwnerReports from './OwnerReports'
 import PromptPayPayment from './PromptPayPayment'
 import OwnerPaymentReview, { OwnerPaymentSettings } from './OwnerPaymentReview'
+import GlassRefractionBackdrop from './GlassRefractionBackdrop'
 
 const ProductsPage = lazy(() => import('./ProductsPage'))
 const StockPage = lazy(() => import('./StockPage'))
@@ -1802,7 +1803,9 @@ const renderStaffScheduleCell = (barber, hour) => {
         )}
 
         {!user && route === '/login' && (
-          <section className="auth-card signin-card">
+          <div className="login-glass-scene">
+            <GlassRefractionBackdrop />
+            <section className="auth-card signin-card">
             <span className="fade-member-label">FADE MEMBER</span>
             <h2>{tr('เข้าสู่ระบบ', 'Welcome Back')}</h2>
             <p className="auth-description">

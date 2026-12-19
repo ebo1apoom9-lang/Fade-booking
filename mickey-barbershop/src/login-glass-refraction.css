@@ -1,0 +1,92 @@
+/* FADE Login — Obsidian glass refraction scene */
+.app-shell:has(.login-glass-scene) {
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(204,255,0,.045), transparent 34rem),
+    radial-gradient(ellipse at 82% 92%, rgba(16,185,129,.045), transparent 32rem),
+    #070806 !important;
+}
+.app-shell:has(.login-glass-scene) > .main {
+  width: min(100% - 40px, 1320px) !important;
+  max-width: 1320px !important;
+  min-height: clamp(560px, calc(100svh - 170px), 820px);
+  display: grid;
+  place-items: center;
+  padding: 22px 0 34px !important;
+}
+.login-glass-scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(520px, calc(100svh - 205px), 740px);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 2.25rem;
+  background: #070806;
+  box-shadow: 0 28px 90px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.035);
+}
+.login-glass-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #070806;
+}
+.login-glass-canvas,
+.login-glass-grid,
+.login-glass-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.login-glass-grid {
+  opacity: .52;
+  background-image:
+    linear-gradient(to right, rgba(204,255,0,.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(204,255,0,.035) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 100%);
+}
+.login-glass-noise {
+  opacity: .12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+.login-glass-scene .signin-card {
+  z-index: 2;
+  width: min(100% - 32px, 520px) !important;
+  margin: 24px auto !important;
+  background: linear-gradient(145deg, rgba(18,20,17,.78), rgba(8,9,8,.83)) !important;
+  border-color: rgba(255,255,255,.15) !important;
+  box-shadow: 0 28px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+.login-glass-scene .signin-card::before {
+  background: radial-gradient(circle, rgba(204,255,0,.16), transparent 70%);
+}
+.login-glass-scene .signin-card h2 {
+  text-wrap: balance;
+}
+.login-glass-scene .signin-card .social-auth-button:focus-visible {
+  outline: 2px solid #ccff00;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .app-shell:has(.login-glass-scene) > .main {
+    width: min(100% - 20px, 1320px) !important;
+    min-height: calc(100svh - 140px);
+    padding: 12px 0 22px !important;
+  }
+  .login-glass-scene {
+    min-height: min(660px, calc(100svh - 150px));
+    border-radius: 1.6rem;
+  }
+  .login-glass-scene .signin-card {
+    width: min(100% - 28px, 520px) !important;
+    margin: 20px auto !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-glass-scene .signin-card { animation: none !important; }
+}
