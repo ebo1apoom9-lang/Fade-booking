@@ -82,6 +82,17 @@ function StaffNavigation({ isBarber, isOwner, mobileSidebarOpen, setMobileSideba
       </a>
 
       <a
+        href="#payment-providers"
+        className={activeStaffPage === 'payment-providers' ? 'active' : ''}
+        onClick={(e) => {
+          e.preventDefault()
+          setActiveStaffPage('payment-providers')
+        }}
+      >
+        {tr('ผู้ให้บริการชำระเงิน', 'Payment Providers')}
+      </a>
+
+      <a
         href="#customers"
         className={activeStaffPage === 'customers' ? 'active' : ''}
         onClick={(e) => {

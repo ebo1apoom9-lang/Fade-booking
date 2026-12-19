@@ -14,6 +14,7 @@ import GlassRefractionBackdrop from './GlassRefractionBackdrop'
 
 const ProductsPage = lazy(() => import('./ProductsPage'))
 const StockPage = lazy(() => import('./StockPage'))
+const PaymentProvidersPage = lazy(() => import('./PaymentProvidersPage'))
 function App() {
   const [user, setUser] = useState(null)
   const [customer, setCustomer] = useState(null)
@@ -1904,6 +1905,12 @@ const renderStaffScheduleCell = (barber, hour) => {
                 <OwnerPaymentSettings tr={tr} />
                 <OwnerPaymentReview tr={tr} />
               </>
+            )}
+
+            {activeStaffPage === 'payment-providers' && (
+              <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('กำลังโหลดผู้ให้บริการชำระเงิน...', 'Loading payment providers...')}</div>}>
+                <PaymentProvidersPage tr={tr} supabase={supabase} />
+              </Suspense>
             )}
 
             {activeStaffPage === 'products' && (
