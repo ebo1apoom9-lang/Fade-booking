@@ -80,7 +80,7 @@ export default function OwnerPaymentReview({ tr }) {
       if (error) throw error
       if (historyError) throw historyError
       const enrichPayments = async (rows) => Promise.all((rows || []).map(async (payment) => {
-        const { data: booking } = await supabase.from('bookings').select('booking_code,starts_at,service_name_snapshot,customers(full_name,phone)').eq('id', payment.booking_id).maybeSingle()
+        const { data: booking } = await supabase.from('bookings').select('booking_code,starts_at,service_name_snapshot,status,payment_status,customers(full_name,phone)').eq('id', payment.booking_id).maybeSingle()
         let slipUrl = ''
         if (payment.slip_path) {
           const { data: signed } = await supabase.storage.from('payment-slips').createSignedUrl(payment.slip_path, 300)
@@ -107,19 +107,39 @@ export default function OwnerPaymentReview({ tr }) {
   }
 
   const dayKey = (value) => value ? new Date(value).toLocaleDateString('en-CA') : ''
-  const monthRows = selectedDay === 'all'
-    ? paymentHistory
-    : paymentHistory.filter((payment) => dayKey(payment.reviewed_at).endsWith(`-${String(selectedDay).padStart(2, '0')}`))
-  const visibleHistory = historyStatus === 'all'
+  const monthRows = paymentHistory
+  const dayRows = selectedDay === 'all'
     ? monthRows
-    : monthRows.filter((payment) => payment.status === historyStatus)
+    : monthRows.filter((payment) => dayKey(payment.reviewed_at).endsWith('-' + String(selectedDay).padStart(2, '0')))
+  const visibleHistory = historyStatus === 'all'
+    ? dayRows
+    : dayRows.filter((payment) => payment.status === historyStatus)
   const countFor = (status) => monthRows.filter((payment) => payment.status === status).length
   const moneyFor = (status) => monthRows.filter((payment) => payment.status === status).reduce((sum, payment) => sum + Number(payment.amount_thb || 0), 0)
   const statusLabel = (status) => status === 'Approved'
-    ? t('อนุมัติแล้ว', 'Approved')
+    ? t('\u0e2d\u0e19\u0e38\u0e21\u0e31\u0e15\u0e34\u0e41\u0e25\u0e49\u0e27', 'Approved')
     : status === 'Rejected'
-      ? t('ไม่อนุมัติ', 'Rejected')
-      : t('หมดอายุ', 'Expired')
+      ? t('\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e21\u0e31\u0e15\u0e34', 'Rejected')
+      : status === 'Expired'
+        ? t('\u0e2b\u0e21\u0e14\u0e2d\u0e32\u0e22\u0e38', 'Expired')
+        : status || '-'
+  const bookingStatusLabel = (status) => ({
+    Pending: t('\u0e23\u0e2d\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19', 'Pending'),
+    Confirmed: t('\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19\u0e41\u0e25\u0e49\u0e27', 'Confirmed'),
+    'Checked In': t('\u0e40\u0e0a\u0e47\u0e01\u0e2d\u0e34\u0e19\u0e41\u0e25\u0e49\u0e27', 'Checked In'),
+    'In Progress': t('\u0e01\u0e33\u0e25\u0e31\u0e07\u0e43\u0e2b\u0e49\u0e1a\u0e23\u0e34\u0e01\u0e32\u0e23', 'In Progress'),
+    Completed: t('\u0e40\u0e2a\u0e23\u0e47\u0e08\u0e2a\u0e34\u0e49\u0e19', 'Completed'),
+    Cancelled: t('\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01\u0e41\u0e25\u0e49\u0e27', 'Cancelled'),
+    'No Show': t('\u0e44\u0e21\u0e48\u0e21\u0e32\u0e15\u0e32\u0e21\u0e19\u0e31\u0e14', 'No Show'),
+  })[status] || status || '-'
+  const bookingPaymentStatusLabel = (status) => ({
+    Unpaid: t('\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e0a\u0e33\u0e23\u0e30', 'Unpaid'),
+    Submitted: t('\u0e2a\u0e48\u0e07\u0e2b\u0e25\u0e31\u0e01\u0e10\u0e32\u0e19\u0e41\u0e25\u0e49\u0e27', 'Submitted'),
+    Paid: t('\u0e0a\u0e33\u0e23\u0e30\u0e41\u0e25\u0e49\u0e27', 'Paid'),
+    Rejected: t('\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e21\u0e31\u0e15\u0e34', 'Rejected'),
+    Expired: t('\u0e2b\u0e21\u0e14\u0e40\u0e27\u0e25\u0e32\u0e16\u0e37\u0e2d\u0e04\u0e34\u0e27', 'Hold expired'),
+    Refunded: t('\u0e04\u0e37\u0e19\u0e40\u0e07\u0e34\u0e19\u0e41\u0e25\u0e49\u0e27', 'Refunded'),
+  })[status] || status || '-'
 
   return <section className="payment-card auth-card">
     <div className="payment-review-heading">
@@ -143,21 +163,24 @@ export default function OwnerPaymentReview({ tr }) {
     <div className="payment-history-filters">
       <label className="payment-filter-field"><span>{t('เดือน', 'Month')}</span><input type="month" value={selectedMonth} onChange={(event) => { setSelectedMonth(event.target.value); setSelectedDay('all') }} /></label>
       <label className="payment-filter-field"><span>{t('รายวัน', 'Day')}</span><select value={selectedDay} onChange={(event) => setSelectedDay(event.target.value)}><option value="all">{t('ทุกวันในเดือน', 'All days')}</option>{Array.from({ length: monthBounds(selectedMonth).days }, (_, index) => <option key={index + 1} value={String(index + 1)}>{t('วันที่ ', 'Day ')}{index + 1}</option>)}</select></label>
+      <label className="payment-filter-field"><span>{t('สถานะรายการ', 'Review status')}</span><select value={historyStatus} onChange={(event) => setHistoryStatus(event.target.value)}><option value="all">{t('ทุกสถานะ', 'All statuses')}</option><option value="Expired">{t('หมดอายุ', 'Expired')}</option><option value="Rejected">{t('ไม่อนุมัติ', 'Rejected')}</option><option value="Approved">{t('อนุมัติ', 'Approved')}</option></select></label>
     </div>
-
     <div className="payment-history-summary">
-      <button type="button" className={`payment-summary-card ${historyStatus === 'all' ? 'is-active' : ''}`} onClick={() => setHistoryStatus('all')}><span>{t('ทั้งหมด', 'All')}</span><strong>{monthRows.length}</strong><small>฿{monthRows.reduce((sum, payment) => sum + Number(payment.amount_thb || 0), 0).toLocaleString('th-TH')}</small></button>
-      <button type="button" className={`payment-summary-card is-approved ${historyStatus === 'Approved' ? 'is-active' : ''}`} onClick={() => setHistoryStatus('Approved')}><span>{t('อนุมัติแล้ว', 'Approved')}</span><strong>{countFor('Approved')}</strong><small>฿{moneyFor('Approved').toLocaleString('th-TH')}</small></button>
-      <button type="button" className={`payment-summary-card is-rejected ${historyStatus === 'Rejected' ? 'is-active' : ''}`} onClick={() => setHistoryStatus('Rejected')}><span>{t('ไม่อนุมัติ', 'Rejected')}</span><strong>{countFor('Rejected')}</strong><small>฿{moneyFor('Rejected').toLocaleString('th-TH')}</small></button>
-      <button type="button" className={`payment-summary-card is-expired ${historyStatus === 'Expired' ? 'is-active' : ''}`} onClick={() => setHistoryStatus('Expired')}><span>{t('หมดอายุ', 'Expired')}</span><strong>{countFor('Expired')}</strong><small>฿{moneyFor('Expired').toLocaleString('th-TH')}</small></button>
+      <div className="payment-summary-card"><span>{t('ทั้งหมด', 'All')}</span><strong>{monthRows.length}</strong><small>฿{monthRows.reduce((sum, payment) => sum + Number(payment.amount_thb || 0), 0).toLocaleString('th-TH')}</small></div>
+      <div className="payment-summary-card is-approved"><span>{t('อนุมัติแล้ว', 'Approved')}</span><strong>{countFor('Approved')}</strong><small>฿{moneyFor('Approved').toLocaleString('th-TH')}</small></div>
+      <div className="payment-summary-card is-rejected"><span>{t('ไม่อนุมัติ', 'Rejected')}</span><strong>{countFor('Rejected')}</strong><small>฿{moneyFor('Rejected').toLocaleString('th-TH')}</small></div>
+      <div className="payment-summary-card is-expired"><span>{t('หมดอายุ', 'Expired')}</span><strong>{countFor('Expired')}</strong><small>฿{moneyFor('Expired').toLocaleString('th-TH')}</small></div>
     </div>
-
     <div className="payment-history-table-wrap">
       {loading && <p className="booking-note">{t('กำลังโหลดข้อมูล...', 'Loading payment history...')}</p>}
       {!loading && visibleHistory.length === 0 && <div className="payment-history-empty"><strong>{t('ไม่พบรายการในตัวกรองนี้', 'No records match these filters.')}</strong><span>{t('ลองเปลี่ยนเดือน วัน หรือประเภทผลการตรวจสอบ', 'Try another month, day or review result.')}</span></div>}
       {!loading && visibleHistory.map((payment) => <article className="payment-review-item payment-history-item" key={payment.id}>
         <div className="payment-history-main"><strong>{payment.booking?.booking_code || payment.booking_id}</strong><p>{payment.booking?.customers?.full_name || '-'} · {payment.booking?.service_name_snapshot || '-'}</p><p>{payment.reviewed_at ? new Date(payment.reviewed_at).toLocaleString('th-TH') : '-'} · ฿{Number(payment.amount_thb).toLocaleString('th-TH')}</p>{payment.note && <p className="payment-history-note">{t('หมายเหตุ: ', 'Note: ')}{payment.note}</p>}</div>
-        <span className={`payment-status-badge status-${String(payment.status || '').toLowerCase()}`}>{statusLabel(payment.status)}</span>
+        <div className="payment-history-statuses">
+          <div><small>{t('\u0e1c\u0e25\u0e15\u0e23\u0e27\u0e08\u0e2a\u0e25\u0e34\u0e1b', 'Slip review')}</small><span className={`payment-status-badge status-${String(payment.status || '').toLowerCase()}`}>{statusLabel(payment.status)}</span></div>
+          <div><small>{t('\u0e2a\u0e16\u0e32\u0e19\u0e30\u0e01\u0e32\u0e23\u0e08\u0e2d\u0e07', 'Booking status')}</small><span className={`payment-status-badge status-booking-${String(payment.booking?.status || '').toLowerCase().replaceAll(' ', '-')}`}>{bookingStatusLabel(payment.booking?.status)}</span></div>
+          <div><small>{t('\u0e2a\u0e16\u0e32\u0e19\u0e30\u0e01\u0e32\u0e23\u0e0a\u0e33\u0e23\u0e30\u0e40\u0e07\u0e34\u0e19', 'Booking payment')}</small><span className={`payment-status-badge status-booking-payment-${String(payment.booking?.payment_status || '').toLowerCase()}`}>{bookingPaymentStatusLabel(payment.booking?.payment_status)}</span></div>
+        </div>
         {payment.slipUrl ? <a href={payment.slipUrl} target="_blank" rel="noreferrer">{t('เปิดสลิป', 'Open slip')}</a> : <span>{t('ไม่พบไฟล์สลิป', 'Slip unavailable')}</span>}
       </article>)}
     </div>

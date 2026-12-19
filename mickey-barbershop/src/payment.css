@@ -273,7 +273,7 @@
 
 .payment-history-filters {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(160px, .7fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .85rem;
   margin-top: 1.15rem;
   padding: 1rem;
@@ -394,6 +394,36 @@
 
 .payment-history-item .payment-status-badge {
   justify-self: start;
+}
+
+.payment-history-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .55rem;
+}
+
+.payment-history-statuses > div {
+  display: grid;
+  justify-items: start;
+  gap: .3rem;
+}
+
+.payment-history-statuses small {
+  color: var(--ol-secondary, rgba(255,255,255,.6));
+  font-size: .7rem;
+}
+
+.payment-history-statuses .status-booking-cancelled,
+.payment-history-statuses .status-booking-payment-expired {
+  color: #f6dd91;
+  background: rgba(190, 150, 45, 0.14);
+}
+
+.payment-history-statuses .status-booking-completed,
+.payment-history-statuses .status-booking-payment-paid {
+  color: #b8f5c5;
+  background: rgba(80, 180, 105, 0.14);
 }
 
 @media (max-width: 700px) {
