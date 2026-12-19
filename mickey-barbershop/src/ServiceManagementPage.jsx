@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
-import './service-management.css'
 
 const blankService = {
   name: '', description: '', price_thb: '0', duration_minutes: '60',

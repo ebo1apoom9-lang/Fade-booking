@@ -57,7 +57,7 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--lux-gold) !important;
   box-shadow: 0 0 0 3px rgba(204,255,0,.11);
 }
-button:not(.text-button):not(.language-switch button):not(.shop-side-link) {
+button:not(.text-button):not(.language-switch button):not(.shop-side-link):not(.shop-settings-service-card) {
   border-radius: 8px;
 }
 .auth-card form button, .hero button, .refresh-button,
