@@ -62,12 +62,12 @@ export default function GlassRefractionBackdrop() {
       const spacing = Math.min(width * (width < 620 ? 0.105 : 0.075), 94)
       for (let i = 0; i < count; i += 1) {
         const depth = (i + 1) / count
-        const phase = t * 0.34 + i * 0.66
-        const x = cx + (i - (count - 1) / 2) * spacing + Math.sin(phase) * 17
-        const y = cy + Math.cos(phase * 0.78) * 19
+        const phase = t * 0.54 + i * 0.66
+        const x = cx + (i - (count - 1) / 2) * spacing + Math.sin(phase) * 21
+        const y = cy + Math.cos(phase * 0.78) * 23
         const prismWidth = Math.min(width * (width < 620 ? 0.19 : 0.09), 96) * (0.86 + depth * 0.18)
         const prismHeight = Math.min(height * 0.58, 410) * (0.88 + depth * 0.12)
-        const rotation = -0.34 + Math.sin(phase * 0.55) * 0.055 + pointer.x * 0.045
+        const rotation = -0.34 + Math.sin(phase * 0.55) * 0.07 + pointer.x * 0.045
 
         ctx.save()
         ctx.translate(x, y)
