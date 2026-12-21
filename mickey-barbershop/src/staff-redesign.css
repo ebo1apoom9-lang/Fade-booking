@@ -751,3 +751,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
   .app-shell:has(.staff-sidebar) .staff-schedule-table tbody td::before { font-size:10px; }
 }
+
+/* Manager role permissions */
+.manager-permission-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(204,255,0,.22);
+  border-radius: 12px;
+  background: rgba(204,255,0,.035);
+}
+.manager-permission-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+  cursor: pointer;
+}
+.manager-permission-option input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #CCFF00;
+  flex: 0 0 auto;
+}
+.manager-permission-option span {
+  display: grid;
+  gap: 4px;
+}
+.manager-permission-option strong { color: #f0f0f0; font-size: 13px; }
+.manager-permission-option small { color: rgba(235,235,235,.62); font-size: 11px; line-height: 1.5; }
+.customer-role-badge.role-manager {
+  color: #CCFF00;
+  border-color: rgba(204,255,0,.35);
+  background: rgba(204,255,0,.08);
+}

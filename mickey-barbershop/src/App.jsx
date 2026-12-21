@@ -20,6 +20,7 @@ function App() {
   const [user, setUser] = useState(null)
   const [customer, setCustomer] = useState(null)
   const [staffProfile, setStaffProfile] = useState(null)
+  const [managerPermissions, setManagerPermissions] = useState([])
   const [authInitialized, setAuthInitialized] = useState(false)
   const [profileLoading, setProfileLoading] = useState(true)
 
@@ -153,8 +154,11 @@ const [avatarFileInputKey, setAvatarFileInputKey] = useState(0)
   const [availabilityError, setAvailabilityError] = useState('')
 
  const isOwner = staffProfile?.role === 'owner'
+const isManager = staffProfile?.role === 'manager'
 const isBarber = ['barber', 'baber'].includes(staffProfile?.role)
-const isStaffDashboard = isOwner || isBarber
+const canViewSchedule = isOwner || (isManager && (managerPermissions.includes('schedule.view') || managerPermissions.includes('schedule.manage')))
+const canManageSchedule = isOwner || (isManager && managerPermissions.includes('schedule.manage'))
+const isStaffDashboard = isOwner || isManager || isBarber
 
   const navigate = useCallback((path, replace = false) => {
     if (window.location.pathname !== path) {
@@ -217,6 +221,7 @@ return () => {
       if (!user) {
         setCustomer(null)
         setStaffProfile(null)
+        setManagerPermissions([])
         setProfileLoading(false)
         return
       }
@@ -224,6 +229,7 @@ return () => {
       setProfileLoading(true)
       setCustomer(null)
       setStaffProfile(null)
+      setManagerPermissions([])
 
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
@@ -249,8 +255,24 @@ return () => {
         return
       }
 
-     // Owner and barber accounts do not need a customer record.
+     // Staff accounts do not need a customer record. Load Manager permissions before entering the workspace.
+if (profile?.role === 'manager') {
+  const { data: permissionRows, error: permissionError } = await supabase
+    .from('staff_permissions')
+    .select('permission_key, enabled')
+    .eq('user_id', user.id)
+  if (!active) return
+  if (permissionError) {
+    setManagerPermissions([])
+    setMessage(tr('โหลดสิทธิ์ผู้จัดการไม่สำเร็จ: ', 'Could not load Manager permissions: ') + permissionError.message)
+  } else {
+    setManagerPermissions((permissionRows || []).filter(item => item.enabled).map(item => item.permission_key))
+  }
+  setProfileLoading(false)
+  return
+}
 if (profile?.role === 'owner' || ['barber', 'baber'].includes(profile?.role)) {
+  setManagerPermissions([])
   setProfileLoading(false)
   return
 }
@@ -313,6 +335,11 @@ useEffect(() => {
     return
   }
 
+  if (isManager) {
+    if (route !== '/manager') navigate('/manager', true)
+    return
+  }
+
   if (!['/booking', '/booking-history', '/account'].includes(route)) {
     navigate('/booking', true)
   }
@@ -321,6 +348,7 @@ useEffect(() => {
   profileLoading,
   user,
   isOwner,
+  isManager,
   isBarber,
   route,
   navigate,
@@ -410,6 +438,20 @@ useEffect(() => {
 }, [user, customer, route, loadBookings])
 
     const loadOwnerBookings = useCallback(async () => {
+  if (isManager) {
+    const { data, error } = await supabase.rpc('get_manager_schedule')
+    if (error) {
+      setMessage(tr('โหลดตารางทีมไม่สำเร็จ: ', 'Could not load team schedule: ') + error.message)
+      return
+    }
+    setOwnerBookings((data || []).map(item => ({
+      ...item,
+      customer: { full_name: item.customer_name || '' },
+      barber: { full_name: item.barber_name || '' },
+    })))
+    return
+  }
+
   const { data, error } = await supabase
       .from('bookings')
             .select(`
@@ -436,7 +478,7 @@ useEffect(() => {
     }
 
     setOwnerBookings(data || [])
-  }, [])
+  }, [isManager, language])
   // Load customer list for owner management.
 const loadOwnerCustomers = useCallback(async () => {
   const { data, error } = await supabase
@@ -473,9 +515,27 @@ const loadOwnerCustomers = useCallback(async () => {
     }
   }
 
+  const managerIds = linkedUserIds.filter(id => roleByUserId[id] === 'manager')
+  let permissionsByUserId = {}
+  if (managerIds.length) {
+    const { data: permissionRows, error: permissionError } = await supabase
+      .from('staff_permissions')
+      .select('user_id, permission_key, enabled')
+      .in('user_id', managerIds)
+    if (permissionError) {
+      setMessage('โหลดสิทธิ์ผู้จัดการไม่สำเร็จ: ' + permissionError.message)
+    } else {
+      permissionsByUserId = (permissionRows || []).reduce((result, item) => {
+        if (item.enabled) result[item.user_id] = [...(result[item.user_id] || []), item.permission_key]
+        return result
+      }, {})
+    }
+  }
+
   setOwnerCustomers((data || []).map(item => ({
     ...item,
     role: item.auth_user_id ? (roleByUserId[item.auth_user_id] || 'customer') : 'customer',
+    managerPermissions: item.auth_user_id ? (permissionsByUserId[item.auth_user_id] || []) : [],
   })))
 }, [])
 
@@ -533,10 +593,12 @@ const loadStaffAvailability = useCallback(async () => {
     }
 
     if (isStaffDashboard) {
-  loadBookingData()
-  loadOwnerBookings()
-  loadOwnerCustomers()
-  loadStaffAvailability()
+  if (isOwner || isBarber || canViewSchedule) loadBookingData()
+  if (isOwner || isBarber || canViewSchedule) {
+    loadOwnerBookings()
+    loadStaffAvailability()
+  }
+  if (isOwner) loadOwnerCustomers()
 } else if (customer) {
   loadBookingData()
 }
@@ -546,6 +608,9 @@ const loadStaffAvailability = useCallback(async () => {
     user,
     customer,
     isStaffDashboard,
+    isOwner,
+    isBarber,
+    canViewSchedule,
     loadBookingData,
     loadOwnerBookings,
     loadOwnerCustomers,
@@ -925,8 +990,8 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
   async function handleCustomerRoleChange(customer, nextRole) {
     if (!isOwner || !customer?.id || !customer.auth_user_id) return
     const currentRole = customer.role || 'customer'
-    if (!['customer', 'barber', 'owner'].includes(nextRole) || nextRole === currentRole) return
-    const roleNames = { customer: 'Customer', barber: 'Barber', owner: 'Owner' }
+    if (!['customer', 'barber', 'manager', 'owner'].includes(nextRole) || nextRole === currentRole) return
+    const roleNames = { customer: 'Customer', barber: 'Barber', manager: 'Manager', owner: 'Owner' }
     if (!window.confirm(tr(
       `ยืนยันเปลี่ยน Role จาก ${roleNames[currentRole]} เป็น ${roleNames[nextRole]} ใช่หรือไม่?`,
       `Change role from ${roleNames[currentRole]} to ${roleNames[nextRole]}?`
@@ -949,6 +1014,29 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
     } catch (error) {
       console.error('handleCustomerRoleChange:', error)
       alert(error.message || tr('ไม่สามารถเปลี่ยน Role ได้', 'Could not update account role.'))
+    } finally {
+      setCustomerEditSaving(false)
+    }
+  }
+
+  async function handleManagerPermissionsSave(customer) {
+    if (!isOwner || !customer?.auth_user_id || customer.role !== 'manager') return
+    const permissions = [...new Set(customer.managerPermissions || [])]
+    if (permissions.includes('schedule.manage') && !permissions.includes('schedule.view')) permissions.push('schedule.view')
+    setCustomerEditSaving(true)
+    try {
+      const { data, error } = await supabase.rpc('owner_set_manager_permissions', {
+        p_user_id: customer.auth_user_id,
+        p_permissions: permissions,
+      })
+      if (error) throw error
+      const savedPermissions = (data || []).filter(item => item.enabled).map(item => item.permission_key)
+      setSelectedCustomer(prev => prev && String(prev.id) === String(customer.id) ? { ...prev, managerPermissions: savedPermissions } : prev)
+      setOwnerCustomers(prev => prev.map(item => String(item.id) === String(customer.id) ? { ...item, managerPermissions: savedPermissions } : item))
+      setMessage(tr('บันทึกสิทธิ์ผู้จัดการแล้ว', 'Manager permissions saved.'))
+    } catch (error) {
+      console.error('handleManagerPermissionsSave:', error)
+      setMessage(error.message || tr('บันทึกสิทธิ์ไม่สำเร็จ', 'Could not save permissions.'))
     } finally {
       setCustomerEditSaving(false)
     }
@@ -1174,6 +1262,7 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
     }
   }
   async function handleToggleScheduleBlock(barberId, hour) {
+    if (!canManageSchedule) return
     const existingBlock = getScheduleBlock(barberId, hour)
 
     if (existingBlock) {
@@ -1239,6 +1328,7 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
   }
 
   async function handleWeeklyDayOffChange(barberId, weekday, enabled) {
+    if (!canManageSchedule) return
     const existing = weeklyDaysOff.find(
       (item) =>
         String(item.barber_id) === String(barberId) &&
@@ -1287,33 +1377,48 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
   async function handleSaveBarberLeave(event) {
     event.preventDefault()
     const barberId = selectedDayOffBarberId || barbers[0]?.id
-    if (!isOwner || !barberId || !leaveStartDate || !leaveEndDate) return
+    if (!canManageSchedule || !barberId || !leaveStartDate || !leaveEndDate) return
     if (leaveEndDate < leaveStartDate) {
       setMessage(tr('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มลา', 'End date cannot be before start date.'))
       return
     }
 
     setLoading(true)
-    const rangeStart = new Date(`${leaveStartDate}T00:00:00+07:00`)
-    const rangeEnd = new Date(new Date(`${leaveEndDate}T00:00:00+07:00`).getTime() + 86400000)
-    const { data: existingBookings, error: bookingCheckError } = await supabase
-      .from('bookings')
-      .select('id, status, starts_at')
-      .eq('barber_id', barberId)
-      .lt('starts_at', rangeEnd.toISOString())
-      .gt('ends_at', rangeStart.toISOString())
+    let activeBookingCount = 0
+    if (isManager) {
+      const { data: conflictCount, error: bookingCheckError } = await supabase.rpc('get_manager_leave_conflict_count', {
+        p_barber_id: barberId,
+        p_start_date: leaveStartDate,
+        p_end_date: leaveEndDate,
+      })
+      if (bookingCheckError) {
+        setMessage(tr('ตรวจสอบคิวที่มีอยู่ไม่สำเร็จ: ', 'Could not check existing bookings: ') + bookingCheckError.message)
+        setLoading(false)
+        return
+      }
+      activeBookingCount = Number(conflictCount || 0)
+    } else {
+      const rangeStart = new Date(`${leaveStartDate}T00:00:00+07:00`)
+      const rangeEnd = new Date(new Date(`${leaveEndDate}T00:00:00+07:00`).getTime() + 86400000)
+      const { data: existingBookings, error: bookingCheckError } = await supabase
+        .from('bookings')
+        .select('id, status, starts_at')
+        .eq('barber_id', barberId)
+        .lt('starts_at', rangeEnd.toISOString())
+        .gt('ends_at', rangeStart.toISOString())
 
-    if (bookingCheckError) {
-      setMessage(tr('ตรวจสอบคิวที่มีอยู่ไม่สำเร็จ: ', 'Could not check existing bookings: ') + bookingCheckError.message)
-      setLoading(false)
-      return
+      if (bookingCheckError) {
+        setMessage(tr('ตรวจสอบคิวที่มีอยู่ไม่สำเร็จ: ', 'Could not check existing bookings: ') + bookingCheckError.message)
+        setLoading(false)
+        return
+      }
+      activeBookingCount = (existingBookings || []).filter(item => ['Pending', 'Confirmed', 'Checked In', 'In Progress'].includes(item.status)).length
     }
 
-    const activeBookings = (existingBookings || []).filter(item => ['Pending', 'Confirmed', 'Checked In', 'In Progress'].includes(item.status))
-    if (activeBookings.length) {
+    if (activeBookingCount) {
       const confirmed = window.confirm(tr(
-        `พบคิวที่ยังใช้งานอยู่ ${activeBookings.length} คิวในช่วงวันที่ลา หากดำเนินการ วันดังกล่าวจะปิดรับจองใหม่ แต่คิวเดิมจะไม่ถูกยกเลิกอัตโนมัติ ต้องการดำเนินการต่อหรือไม่?`,
-        `There are ${activeBookings.length} active booking(s) during this leave. New bookings will be blocked, but existing bookings will NOT be cancelled. Continue?`
+        `พบคิวที่ยังใช้งานอยู่ ${activeBookingCount} คิวในช่วงวันที่ลา หากดำเนินการ วันดังกล่าวจะปิดรับจองใหม่ แต่คิวเดิมจะไม่ถูกยกเลิกอัตโนมัติ ต้องการดำเนินการต่อหรือไม่?`,
+        `There are ${activeBookingCount} active booking(s) during this leave. New bookings will be blocked, but existing bookings will NOT be cancelled. Continue?`
       ))
       if (!confirmed) {
         setLoading(false)
@@ -1342,7 +1447,7 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
   }
 
   async function handleDeleteBarberLeave(leave) {
-    if (!isOwner || !leave?.id) return
+    if (!canManageSchedule || !leave?.id) return
     const confirmed = window.confirm(tr('ยืนยันลบวันลานี้หรือไม่? ระบบจะกลับมาเปิดรับจองตามตารางปกติ', 'Delete this leave? The barber will become bookable again according to the normal schedule.'))
     if (!confirmed) return
     setLoading(true)
@@ -1386,6 +1491,7 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
     setShowLogoutConfirm(false)
     setCustomer(null)
     setStaffProfile(null)
+    setManagerPermissions([])
     setBookingResult(null)
     setOwnerBookings([])
     navigate('/login', true)
@@ -1591,6 +1697,16 @@ const isScheduleDayOff = (barberId) => scheduleIsShopClosed || Boolean(getSchedu
 
 const renderStaffScheduleCell = (barber, hour) => {
   const booking = getScheduleBooking(barber.id, hour)
+  if (booking && isManager) {
+    return (
+      <div className={`staff-booking-cell status-${String(booking.status || '').toLowerCase().replaceAll(' ', '-')}`}>
+        <strong>{booking.customer?.full_name || tr('ลูกค้า', 'Customer')}</strong>
+        <small>{booking.service_name_snapshot || '-'}</small>
+        {booking.booking_code && <small className="schedule-booking-reference">{booking.booking_code}</small>}
+        {booking.source === 'Walk-in' && <small>{tr('Walk-in', 'Walk-in')}</small>}
+      </div>
+    )
+  }
   if (booking) {
     return (
       <button
@@ -1617,6 +1733,7 @@ const renderStaffScheduleCell = (barber, hour) => {
 
   const block = getScheduleBlock(barber.id, hour)
   if (block) {
+    if (!canManageSchedule) return <span className="staff-blocked-slot">BLOCKED</span>
     return (
       <button
         type="button"
@@ -1635,6 +1752,7 @@ const renderStaffScheduleCell = (barber, hour) => {
     return <span className="staff-day-off-slot">CLOSED</span>
   }
 
+  if (!canManageSchedule) return <span className="staff-day-off-slot">—</span>
   return (
     <button
       type="button"
@@ -1729,7 +1847,7 @@ const renderStaffScheduleCell = (barber, hour) => {
 <header className="app-header">
   <div className="fade-reference-brand"><span>FADE</span><small>BARBER STUDIO</small></div>
 
-  {(['/', '/login', '/reset-password', '/booking', '/booking-history', '/account', '/owner', '/barber'].includes(route)) && (
+  {(['/', '/login', '/reset-password', '/booking', '/booking-history', '/account', '/owner', '/manager', '/barber'].includes(route)) && (
     <div className="language-switch">
       <button
         type="button"
@@ -1831,11 +1949,14 @@ const renderStaffScheduleCell = (barber, hour) => {
           </div>
         )}
 
-        {user && (isOwner || isBarber) && (route === '/owner' || route === '/barber') && (
+        {user && (isOwner || isManager || isBarber) && (route === '/owner' || route === '/manager' || route === '/barber') && (
           <>
           <StaffNavigation
             isBarber={isBarber}
             isOwner={isOwner}
+            isManager={isManager}
+            canViewSchedule={canViewSchedule}
+            canManageSchedule={canManageSchedule}
             mobileSidebarOpen={mobileSidebarOpen}
             setMobileSidebarOpen={setMobileSidebarOpen}
             activeStaffPage={activeStaffPage}
@@ -1846,8 +1967,8 @@ const renderStaffScheduleCell = (barber, hour) => {
             tr={tr}
           />
           <WorkspaceHeading
-            eyebrow={`FADE BARBER STUDIO · ${isOwner ? 'OWNER CONSOLE' : 'BARBER WORKSPACE'}`}
-            title={isOwner ? tr('ระบบจัดการร้าน', 'Management Dashboard') : tr('พื้นที่ทำงานช่าง', 'Barber Workspace')}
+            eyebrow={`FADE BARBER STUDIO · ${isOwner ? 'OWNER CONSOLE' : isManager ? 'MANAGER WORKSPACE' : 'BARBER WORKSPACE'}`}
+            title={isOwner ? tr('ระบบจัดการร้าน', 'Management Dashboard') : isManager ? tr('พื้นที่ทำงานผู้จัดการ', 'Manager Workspace') : tr('พื้นที่ทำงานช่าง', 'Barber Workspace')}
             description={`${tr('ยินดีต้อนรับ', 'Welcome')}, ${staffProfile?.full_name || user.email}`}
             language={language}
             onlineLabel={tr('ระบบพร้อมใช้งาน', 'SYSTEM ONLINE')}
@@ -1855,16 +1976,23 @@ const renderStaffScheduleCell = (barber, hour) => {
           </>
         )}
 
-        {user && isOwner && route === '/owner' && (
+        {user && (isOwner || isManager) && (route === '/owner' || route === '/manager') && (
           <>
-            {activeStaffPage === 'schedule' && (
+            {isManager && !canViewSchedule && (
+              <section className="auth-card">
+                <span className="gold-text">MANAGER ACCESS</span>
+                <h2>{tr('ยังไม่มีสิทธิ์เข้าถึงตารางทีม', 'Schedule access is not enabled')}</h2>
+                <p>{tr('กรุณาติดต่อ Owner เพื่อกำหนดสิทธิ์การใช้งานให้บัญชีผู้จัดการ', 'Contact the Owner to configure permissions for this Manager account.')}</p>
+              </section>
+            )}
+            {activeStaffPage === 'schedule' && canViewSchedule && (
               <>
             <section id="staff-schedule" className="auth-card staff-schedule-section">
               <span className="gold-text">SHOP & BARBER DAILY SCHEDULE</span>
               <div className="staff-schedule-heading">
                 <div>
                   <h2>{tr('ตารางคิวช่างและคิวร้าน', 'Shop & Barber Schedule')}</h2>
-                  <p>{tr('รวมคิวทุกคนไว้หน้าเดียว โดยแถวเป็นเวลาและคอลัมน์เป็นช่าง · คลิกคิวเพื่อจัดการ หรือกด + เพื่อ Block เวลา', 'All barbers in one view: time rows and barber columns. Select a booking to manage it, or press + to choose an action.')}</p>
+                  <p>{isManager ? tr('ดูตารางคิวของทีมได้โดยไม่เปิดเผยข้อมูลการชำระเงินหรือข้อมูลส่วนตัวของลูกค้า', 'View the team schedule without exposing payment details or private customer information.') : tr('รวมคิวทุกคนไว้หน้าเดียว โดยแถวเป็นเวลาและคอลัมน์เป็นช่าง · คลิกคิวเพื่อจัดการ หรือกด + เพื่อ Block เวลา', 'All barbers in one view: time rows and barber columns. Select a booking to manage it, or press + to choose an action.')}</p>
                 </div>
                 <label className="staff-date-picker-field">{tr('วันที่', 'Date')}
                   <CalendarDatePicker value={scheduleDate} onChange={setScheduleDate} language={language} label={tr('เลือกวันที่ตารางคิว', 'Choose schedule date')} />
@@ -1901,25 +2029,25 @@ const renderStaffScheduleCell = (barber, hour) => {
               </>
             )}
 
-            {activeStaffPage === 'payment-review' && (
+            {isOwner && activeStaffPage === 'payment-review' && (
               <>
                 <OwnerPaymentSettings tr={tr} />
                 <OwnerPaymentReview tr={tr} />
               </>
             )}
 
-            {activeStaffPage === 'payment-providers' && (
+            {isOwner && activeStaffPage === 'payment-providers' && (
               <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('กำลังโหลดผู้ให้บริการชำระเงิน...', 'Loading payment providers...')}</div>}>
                 <PaymentProvidersPage tr={tr} supabase={supabase} />
               </Suspense>
             )}
 
-            {activeStaffPage === 'products' && (
+            {isOwner && activeStaffPage === 'products' && (
               <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('กำลังโหลดหน้าสินค้า...', 'Loading products...')}</div>}>
                 <ProductsPage tr={tr} />
               </Suspense>
             )}
-            {activeStaffPage === 'reports' && (
+            {isOwner && activeStaffPage === 'reports' && (
               <OwnerReports
                 todayBookings={todayOwnerBookings.length}
                 todayOnline={todayOnlineBookings.length}
@@ -1937,7 +2065,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 tr={tr}
               />
             )}
-            {activeStaffPage === 'customers' && (
+            {isOwner && activeStaffPage === 'customers' && (
               <section className="auth-card customer-management">
               <span id="owner-customers" className="gold-text">USER MANAGEMENT | CUSTOMERS</span>
               <h2>{tr('\u0e08\u0e31\u0e14\u0e01\u0e32\u0e23 User', 'User Management')}</h2>
@@ -2031,6 +2159,35 @@ const renderStaffScheduleCell = (barber, hour) => {
                   </table>
                 </div>
               </section>
+              <section className="customer-profile-section owner-barber-accounts" aria-labelledby="owner-manager-accounts-title">
+                <div className="customer-profile-section-title">
+                  <span id="owner-manager-accounts-title">{tr('บัญชีผู้จัดการ', 'MANAGER ACCOUNTS')}</span>
+                  <small>{tr('กำหนดสิทธิ์การเข้าถึงให้ผู้จัดการแต่ละคน', 'Configure access permissions for each Manager.')}</small>
+                </div>
+                <p>{tr('ผู้จัดการที่ใช้งาน', 'Active Managers')} {ownerCustomers.filter(item => item.role === 'manager').length} {tr('บัญชี', 'accounts')}</p>
+                <div className="owner-table-wrap">
+                  <table className="owner-booking-table">
+                    <thead><tr>
+                      <th>{tr('ชื่อผู้จัดการ', 'Manager Name')}</th>
+                      <th>{tr('เบอร์โทรศัพท์', 'Phone Number')}</th>
+                      <th>{tr('สิทธิ์ที่ได้รับ', 'Granted Access')}</th>
+                      <th>{tr('รายละเอียด', 'Details')}</th>
+                    </tr></thead>
+                    <tbody>
+                      {ownerCustomers.filter(item => item.role === 'manager').filter(item => {
+                        const search = customerSearch.toLowerCase()
+                        return (item.full_name || '').toLowerCase().includes(search) || (item.phone || '').includes(customerSearch) || (item.email || '').toLowerCase().includes(search)
+                      }).map(item => <tr key={item.id}>
+                        <td>{item.full_name || '-'}</td>
+                        <td>{item.phone || '-'}</td>
+                        <td>{(item.managerPermissions || []).includes('schedule.manage') ? tr('ดูและจัดการตารางทีม', 'View & manage schedule') : (item.managerPermissions || []).includes('schedule.view') ? tr('ดูตารางทีม', 'View schedule') : tr('ยังไม่มีสิทธิ์', 'No access')}</td>
+                        <td><button type="button" className="refresh-button user-management-view-button" onClick={() => setSelectedCustomer(item)}>{tr('จัดการสิทธิ์', 'Manage Access')}</button></td>
+                      </tr>)}
+                      {!ownerCustomers.some(item => item.role === 'manager') && <tr><td colSpan={4}>{tr('ยังไม่มีบัญชีผู้จัดการ', 'No Manager accounts yet.')}</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
               {selectedCustomer && (
                 <div className="customer-modal-backdrop" onMouseDown={(event) => {
                   if (event.target === event.currentTarget && !customerEditSaving) {
@@ -2081,7 +2238,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                           <div className="customer-profile-fields">
                             <div className="customer-profile-field customer-profile-role-field">
                               <span>{tr('สิทธิ์บัญชี (ROLE)', 'ACCOUNT ROLE')}</span>
-                              <strong className={`customer-role-badge role-${selectedCustomer.role || 'customer'}`}>{({ customer: 'CUSTOMER', barber: 'BARBER', owner: 'OWNER' })[selectedCustomer.role || 'customer']}</strong>
+                              <strong className={`customer-role-badge role-${selectedCustomer.role || 'customer'}`}>{({ customer: 'CUSTOMER', barber: 'BARBER', manager: 'MANAGER', owner: 'OWNER' })[selectedCustomer.role || 'customer']}</strong>
                               {isOwner && selectedCustomer.auth_user_id ? (
                                 <div className="customer-role-controls">
                                   <select
@@ -2091,6 +2248,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                                   >
                                     <option value="customer">Customer</option>
                                     <option value="barber">Barber</option>
+                                    <option value="manager">Manager</option>
                                     <option value="owner">Owner</option>
                                   </select>
                                   <button
@@ -2104,6 +2262,35 @@ const renderStaffScheduleCell = (barber, hour) => {
                                 </div>
                               ) : (
                                 <small>{selectedCustomer.auth_user_id ? tr('เปลี่ยนได้โดย Owner เท่านั้น', 'Only the Owner can change roles') : tr('บัญชีนี้ยังไม่ได้เชื่อมกับบัญชีเข้าสู่ระบบ', 'This customer is not linked to a login account')}</small>
+                              )}
+                              {selectedCustomer.role === 'manager' && selectedCustomer.auth_user_id && ownerCustomers.some(item => String(item.id) === String(selectedCustomer.id) && item.role === 'manager') && (
+                                <div className="manager-permission-panel">
+                                  <div className="customer-profile-section-title">
+                                    <span>{tr('สิทธิ์ผู้จัดการ', 'MANAGER PERMISSIONS')}</span>
+                                    <small>{tr('Owner เป็นผู้กำหนดสิทธิ์การเข้าถึง', 'Permissions are controlled by the Owner')}</small>
+                                  </div>
+                                  <label className="manager-permission-option">
+                                    <input
+                                      type="checkbox"
+                                      checked={(selectedCustomer.managerPermissions || []).includes('schedule.view') || (selectedCustomer.managerPermissions || []).includes('schedule.manage')}
+                                      onChange={event => setSelectedCustomer(prev => ({ ...prev, managerPermissions: event.target.checked ? [...new Set([...(prev.managerPermissions || []), 'schedule.view'])] : (prev.managerPermissions || []).filter(key => !['schedule.view', 'schedule.manage'].includes(key)) }))}
+                                      disabled={customerEditSaving}
+                                    />
+                                    <span><strong>{tr('ดูตารางคิวทีม', 'View team schedule')}</strong><small>{tr('ดูตารางคิวของช่างทุกคน โดยไม่เห็นข้อมูลการชำระเงิน', 'View all barbers’ schedules without payment details.')}</small></span>
+                                  </label>
+                                  <label className="manager-permission-option">
+                                    <input
+                                      type="checkbox"
+                                      checked={(selectedCustomer.managerPermissions || []).includes('schedule.manage')}
+                                      onChange={event => setSelectedCustomer(prev => ({ ...prev, managerPermissions: event.target.checked ? [...new Set([...(prev.managerPermissions || []), 'schedule.manage', 'schedule.view'])] : (prev.managerPermissions || []).filter(key => key !== 'schedule.manage') }))}
+                                      disabled={customerEditSaving}
+                                    />
+                                    <span><strong>{tr('จัดการตารางและวันหยุดทีม', 'Manage team availability')}</strong><small>{tr('ตั้งวันหยุดประจำ วันลา และ Block เวลาให้ช่าง', 'Manage weekly days off, leave and blocked time slots.')}</small></span>
+                                  </label>
+                                  <button type="button" className="refresh-button" onClick={() => handleManagerPermissionsSave(selectedCustomer)} disabled={customerEditSaving}>
+                                    {customerEditSaving ? tr('กำลังบันทึก...', 'Saving...') : tr('บันทึกสิทธิ์ผู้จัดการ', 'Save Manager Permissions')}
+                                  </button>
+                                </div>
                               )}
                             </div>
                             <div className="customer-profile-field"><span>{tr('ชื่อลูกค้า', 'CUSTOMER NAME')}</span><strong>{selectedCustomer.full_name || '-'}</strong></div>
@@ -2120,7 +2307,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                               {selectedCustomerBookings.slice().sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)).slice(0, 8).map((booking) => (
                                 <div className="customer-profile-history-row" key={booking.id}>
                                   <div><strong>{booking.service_name_snapshot || '-'}</strong><small>{formatDateTime(booking.starts_at, language)} · {booking.barber?.full_name || '-'}</small></div>
-                                  <div className="customer-profile-history-meta"><strong>{money(booking.price_thb_snapshot)}</strong><span className={`customer-profile-status status-${String(booking.status || '').toLowerCase().replace(/\\s+/g, '-')}`}>{statusLabel(booking.status, language)}</span></div>
+                                  <div className="customer-profile-history-meta"><strong>{money(booking.price_thb_snapshot)}</strong><span className={`customer-profile-status status-${String(booking.status || '').toLowerCase().replaceAll(' ', '-')}`}>{statusLabel(booking.status, language)}</span></div>
                                 </div>
                               ))}
                             </div>
@@ -2137,23 +2324,23 @@ const renderStaffScheduleCell = (barber, hour) => {
               )}
               </section>
             )}
-            {activeStaffPage === 'barbers' && (
+            {(isOwner || canManageSchedule) && activeStaffPage === 'barbers' && (
               <section className="barber-admin-page">
                 <div className="barber-admin-hero">
                   <div>
-                    <span className="gold-text">THE MICKEY TEAM · MANAGEMENT</span>
-                    <h2>{tr('จัดการทีมช่าง', 'Barber Management')}</h2>
-                    <p>{tr('ภาพรวมทีมช่าง ตารางวันหยุด และการจัดการเวลาทำงาน', 'A refined overview of your team, recurring days off and working availability.')}</p>
+                    <span className="gold-text">FADE TEAM · MANAGEMENT</span>
+                    <h2>{tr('จัดการทีมงาน', 'Team Management')}</h2>
+                    <p>{tr('จัดการตารางทำงาน วันหยุด และความพร้อมให้บริการของทีม', 'Manage team schedules, leave and service availability.')}</p>
                   </div>
                   <div className="barber-admin-total">
-                    <span>{tr('ช่างที่ใช้งาน', 'ACTIVE BARBERS')}</span>
-                    <strong>{barbers.length.toString().padStart(2, '0')}</strong>
-                    <small>{tr('ทีม MICKEY BARBERSHOP', 'MICKEY BARBERSHOP TEAM')}</small>
+                    <span>{tr('สมาชิกทีมที่ใช้งาน', 'ACTIVE TEAM MEMBERS')}</span>
+                    <strong>{(barbers.length + (isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0)).toString().padStart(2, '0')}</strong>
+                    <small>{tr(`${barbers.length} ช่าง · ${isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0} ผู้จัดการ`, `${barbers.length} Barbers · ${isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0} Managers`)}</small>
                   </div>
                 </div>
 
                 <div className="barber-admin-section-head">
-                  <div><span className="gold-text">OUR PROFESSIONALS</span><h3>{tr('รายชื่อทีมช่าง', 'The Barber Team')}</h3></div>
+                  <div><span className="gold-text">TEAM AVAILABILITY</span><h3>{tr('รายชื่อช่างและตารางทำงาน', 'Barber Team & Availability')}</h3></div>
                   <span className="barber-admin-caption">{tr('จัดการวันหยุดรายบุคคล', 'INDIVIDUAL AVAILABILITY')}</span>
                 </div>
 
@@ -2280,7 +2467,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 </section>
               </section>
             )}
-            {activeStaffPage === 'settings' && (
+            {isOwner && activeStaffPage === 'settings' && (
               <section className="auth-card">
                 <span className="gold-text">SHOP SETTINGS</span>
                 <h2>{tr('ตั้งค่าร้าน', 'Shop Settings')}</h2>
@@ -2306,7 +2493,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 <div className="barber-dayoff-footnote"><span>!</span>{tr('วันที่กำหนดเป็นวันปิดจะแสดงสถานะร้านปิดในหน้าจองคิว และระบบจะป้องกันการจองทั้งจากลูกค้าและพนักงาน', 'Closed dates appear as CLOSED in booking schedules. The system blocks both customer and staff bookings on those dates.')}</div>
               </section>
             )}
-            {activeStaffPage === 'services' && (<Suspense fallback={<StaffPageSkeleton />}><ServiceManagementPage tr={tr} onBack={() => setActiveStaffPage('settings')} /></Suspense>)}
+            {isOwner && activeStaffPage === 'services' && (<Suspense fallback={<StaffPageSkeleton />}><ServiceManagementPage tr={tr} onBack={() => setActiveStaffPage('settings')} /></Suspense>)}
             </>
           )}
 
