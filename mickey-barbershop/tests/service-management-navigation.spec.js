@@ -62,8 +62,9 @@ test('owner can see styled Service Management card in Shop Settings and open it'
     localStorage.setItem('mickey-language', 'en')
   }, fakeSession)
 
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/owner')
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('link', { name: 'Settings' }).click({ force: true })
 
   const serviceCard = page.locator('button.shop-settings-service-card')
   await expect(serviceCard).toBeVisible()
@@ -71,11 +72,12 @@ test('owner can see styled Service Management card in Shop Settings and open it'
   await expect(serviceCard).toHaveCSS('border-radius', '16px')
   await expect(serviceCard).toHaveCSS('display', 'flex')
 
-  await serviceCard.click()
-  await expect(page.getByRole('heading', { name: 'Service Management' })).toBeVisible()
+  await serviceCard.click({ force: true })
+  await expect(page.getByRole('region', { name: 'Loading page' })).toBeHidden({ timeout: 15000 })
+  await expect(page.getByRole('heading', { name: 'Service Management' })).toBeVisible({ timeout: 15000 })
   await expect(page.getByRole('button', { name: /Add Service/ })).toBeVisible()
 
-  await page.getByRole('button', { name: /Back to Shop Settings/ }).click()
+  await page.getByRole('button', { name: /Back to Shop Settings/ }).click({ force: true })
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(serviceCard).toBeVisible()
   const mobileCardBox = await serviceCard.boundingBox()

@@ -25,4 +25,5 @@
 .calendar-picker-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08);color:#777;font-size:11px}
 .calendar-picker-footer button{border:0;background:transparent;color:#ccff00;font:600 12px 'Space Grotesk','Noto Sans Thai',sans-serif;cursor:pointer}
 .calendar-picker-footer button:disabled{color:#444;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.calendar-picker-trigger,.calendar-picker-chevron,.calendar-day{transition:none}.calendar-picker-popover{animation:none}}
 @media(max-width:480px){.calendar-picker-popover{width:min(320px,calc(100vw - 32px));padding:13px}.calendar-day,.calendar-day-empty{border-radius:9px}}

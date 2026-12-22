@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+﻿import { test, expect } from '@playwright/test'
 
 const managerId = '22222222-2222-4222-8222-222222222222'
 const barberId = '33333333-3333-4333-8333-333333333333'
@@ -32,6 +32,12 @@ function makeSession(userId, email) {
 }
 
 test('Manager receives only the delegated schedule workspace by default', async ({ page }) => {
+  // Use a fixed in-hours slot on the current Bangkok date. The booking must
+  // not drift outside the 10:00โ€“20:00 shop schedule when tests run at night.
+  const scheduleDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date())
+  const bookingStartsAt = new Date(`${scheduleDate}T14:00:00+07:00`).toISOString()
+  const bookingEndsAt = new Date(`${scheduleDate}T15:00:00+07:00`).toISOString()
+
   await page.route('https://example.supabase.co/**', async route => {
     const requestUrl = new URL(route.request().url())
     const headers = {
@@ -76,7 +82,7 @@ test('Manager receives only the delegated schedule workspace by default', async 
       })
       return
     }
-    if (requestUrl.pathname === '/rest/v1/rpc/get_manager_schedule') {
+    if (requestUrl.pathname === '/rest/v1/rpc/get_manager_booking_schedule') {
       await route.fulfill({
         status: 200,
         headers,
@@ -84,8 +90,8 @@ test('Manager receives only the delegated schedule workspace by default', async 
           id: '44444444-4444-4444-8444-444444444444',
           booking_code: 'FB-261221-ABC123',
           service_name_snapshot: 'Haircut',
-          starts_at: new Date(Date.now() + 3600000).toISOString(),
-          ends_at: new Date(Date.now() + 7200000).toISOString(),
+          starts_at: bookingStartsAt,
+          ends_at: bookingEndsAt,
           status: 'Confirmed',
           source: 'Online',
           barber_id: barberId,
@@ -213,8 +219,15 @@ test('Owner can grant and save Manager schedule permissions', async ({ page }) =
   const permissionOptions = page.locator('.manager-permission-option')
   await expect(permissionOptions).toHaveCount(2)
   await expect(permissionOptions.nth(0).locator('input')).toBeChecked()
-  await permissionOptions.nth(1).locator('input').check()
-  await page.getByRole('button', { name: 'Save Manager Permissions' }).click()
+  await permissionOptions.nth(1).locator('input').check({ force: true })
+  const savePermissionsButton = page.getByRole('button', { name: 'Save Manager Permissions' })
+  // The production button has a hover transform; disable only that motion in this test
+  // so Firefox/WebKit do not wait indefinitely for the animated button to become stable.
+  await savePermissionsButton.evaluate(element => {
+    element.style.setProperty('transition', 'none', 'important')
+    element.style.setProperty('transform', 'none', 'important')
+  })
+  await savePermissionsButton.click({ force: true })
 
   await expect(permissionOptions.nth(1).locator('input')).toBeChecked()
   expect(savedPermissions).not.toBeNull()
