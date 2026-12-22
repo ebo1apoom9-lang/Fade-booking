@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import { money, bangkokDate, formatDateTime, statusLabel } from './utils'
 import CustomerNavigation from './CustomerNavigation'
@@ -63,7 +63,7 @@ useEffect(() => {
     if (!code) return
     try {
       await navigator.clipboard.writeText(code)
-      setMessage(tr('เธเธฑเธ”เธฅเธญเธเธฃเธซเธฑเธชเธเธฒเธฃเธเธญเธเนเธฅเนเธง', 'Booking reference copied.'))
+      setMessage(tr('คัดลอกรหัสการจองแล้ว', 'Booking reference copied.'))
     } catch {
       const input = document.createElement('textarea')
       input.value = code
@@ -74,7 +74,7 @@ useEffect(() => {
       input.select()
       const copied = document.execCommand('copy')
       input.remove()
-      setMessage(copied ? tr('เธเธฑเธ”เธฅเธญเธเธฃเธซเธฑเธชเธเธฒเธฃเธเธญเธเนเธฅเนเธง', 'Booking reference copied.') : tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธ”เธฅเธญเธเธฃเธซเธฑเธชเนเธ”เน', 'Could not copy the booking reference.'))
+      setMessage(copied ? tr('คัดลอกรหัสการจองแล้ว', 'Booking reference copied.') : tr('ไม่สามารถคัดลอกรหัสได้', 'Could not copy the booking reference.'))
     }
   }
   const [mode, setMode] = useState('login')
@@ -241,7 +241,7 @@ return () => {
       if (!active) return
 
       if (profileError) {
-        setMessage('เธ•เธฃเธงเธเธชเธญเธเธ•เธณเนเธซเธเนเธเธเธฑเธเธเธตเนเธกเนเธชเธณเน€เธฃเนเธ: ' + profileError.message)
+        setMessage('ตรวจสอบตำแหน่งบัญชีไม่สำเร็จ: ' + profileError.message)
         setProfileLoading(false)
         return
       }
@@ -250,7 +250,7 @@ return () => {
 
       // An inactive account must not enter any role workspace.
       if (profile?.is_active === false) {
-        setMessage(tr('เธเธฑเธเธเธตเธเธตเนเธ–เธนเธเธฃเธฐเธเธฑเธเธเธฒเธฃเนเธเนเธเธฒเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเน€เธเนเธฒเธเธญเธเธฃเนเธฒเธ', 'This account is inactive. Please contact the shop owner.'))
+        setMessage(tr('บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อเจ้าของร้าน', 'This account is inactive. Please contact the shop owner.'))
         setProfileLoading(false)
         await supabase.auth.signOut()
         return
@@ -265,7 +265,7 @@ if (profile?.role === 'manager') {
   if (!active) return
   if (permissionError) {
     setManagerPermissions([])
-    setMessage(tr('เนเธซเธฅเธ”เธชเธดเธ—เธเธดเนเธเธนเนเธเธฑเธ”เธเธฒเธฃเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not load Manager permissions: ') + permissionError.message)
+    setMessage(tr('โหลดสิทธิ์ผู้จัดการไม่สำเร็จ: ', 'Could not load Manager permissions: ') + permissionError.message)
   } else {
     setManagerPermissions((permissionRows || []).filter(item => item.enabled).map(item => item.permission_key))
   }
@@ -287,7 +287,7 @@ if (profile?.role === 'owner' || ['barber', 'baber'].includes(profile?.role)) {
       if (!active) return
 
       if (customerError) {
-        setMessage('เธ•เธฃเธงเธเธชเธญเธเธเนเธญเธกเธนเธฅเธชเธกเธฒเธเธดเธเนเธกเนเธชเธณเน€เธฃเนเธ: ' + customerError.message)
+        setMessage('ตรวจสอบข้อมูลสมาชิกไม่สำเร็จ: ' + customerError.message)
         setCustomer(null)
       } else {
         setCustomer(customerData)
@@ -372,13 +372,13 @@ const loadBookingData = useCallback(async () => {
   ])
 
 if (serviceResult.error) {
-  setMessage(tr('เนเธซเธฅเธ”เธเธฃเธดเธเธฒเธฃเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Failed to load services: ') + serviceResult.error.message)
+  setMessage(tr('โหลดบริการไม่สำเร็จ: ', 'Failed to load services: ') + serviceResult.error.message)
 } else {
   setServices(serviceResult.data || [])
 }
 
 if (barberResult.error) {
-  setMessage(tr('เนเธซเธฅเธ”เธฃเธฒเธขเธเธทเนเธญเธเนเธฒเธเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Failed to load barbers: ') + barberResult.error.message)
+  setMessage(tr('โหลดรายชื่อช่างไม่สำเร็จ: ', 'Failed to load barbers: ') + barberResult.error.message)
 } else {
   setBarbers(barberResult.data || [])
 }
@@ -395,7 +395,7 @@ const loadPublicAvailability = useCallback(async () => {
   ])
   if (!shopDatesResult.error) setShopClosedDates((shopDatesResult.data || []).map(item => item.closed_date))
   if (error) {
-    setAvailabilityError(tr('เนเธซเธฅเธ”เธ•เธฒเธฃเธฒเธเธเธดเธงเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not load the schedule: ') + error.message)
+    setAvailabilityError(tr('โหลดตารางคิวไม่สำเร็จ: ', 'Could not load the schedule: ') + error.message)
     setPublicAvailability([])
   } else {
     setPublicAvailability(data || [])
@@ -427,7 +427,7 @@ const loadBookings = useCallback(async () => {
     .limit(50)
 
   if (error) {
-    setMessage('เนเธซเธฅเธ”เธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเธเธญเธเนเธกเนเธชเธณเน€เธฃเนเธ: ' + error.message)
+    setMessage('โหลดประวัติการจองไม่สำเร็จ: ' + error.message)
     return
   }
 
@@ -442,7 +442,7 @@ useEffect(() => {
   if (isManager) {
     const { data, error } = await supabase.rpc('get_manager_booking_schedule')
     if (error) {
-      setMessage(tr('เนเธซเธฅเธ”เธ•เธฒเธฃเธฒเธเธ—เธตเธกเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not load team schedule: ') + error.message)
+      setMessage(tr('โหลดตารางทีมไม่สำเร็จ: ', 'Could not load team schedule: ') + error.message)
       return
     }
     setOwnerBookings((data || []).map(item => ({
@@ -484,7 +484,7 @@ useEffect(() => {
     const { data, error } = await query
 
     if (error) {
-      setMessage('เนเธซเธฅเธ”เธฃเธฒเธขเธเธฒเธฃเธเธญเธเธเธญเธเธฃเนเธฒเธเนเธกเนเธชเธณเน€เธฃเนเธ: ' + error.message)
+      setMessage('โหลดรายการจองของร้านไม่สำเร็จ: ' + error.message)
       return
     }
 
@@ -508,7 +508,7 @@ const loadOwnerCustomers = useCallback(async () => {
     .limit(500)
 
   if (error) {
-    setMessage('เนเธซเธฅเธ”เธฃเธฒเธขเธเธทเนเธญเธฅเธนเธเธเนเธฒเนเธกเนเธชเธณเน€เธฃเนเธ: ' + error.message)
+    setMessage('โหลดรายชื่อลูกค้าไม่สำเร็จ: ' + error.message)
     return
   }
 
@@ -520,7 +520,7 @@ const loadOwnerCustomers = useCallback(async () => {
       .select('id, role')
       .in('id', linkedUserIds)
     if (profilesError) {
-      setMessage('เนเธซเธฅเธ” Role เธฅเธนเธเธเนเธฒเนเธกเนเธชเธณเน€เธฃเนเธ: ' + profilesError.message)
+      setMessage('โหลด Role ลูกค้าไม่สำเร็จ: ' + profilesError.message)
     } else {
       roleByUserId = Object.fromEntries((profiles || []).map(profile => [profile.id, profile.role]))
     }
@@ -534,7 +534,7 @@ const loadOwnerCustomers = useCallback(async () => {
       .select('user_id, permission_key, enabled')
       .in('user_id', managerIds)
     if (permissionError) {
-      setMessage('เนเธซเธฅเธ”เธชเธดเธ—เธเธดเนเธเธนเนเธเธฑเธ”เธเธฒเธฃเนเธกเนเธชเธณเน€เธฃเนเธ: ' + permissionError.message)
+      setMessage('โหลดสิทธิ์ผู้จัดการไม่สำเร็จ: ' + permissionError.message)
     } else {
       permissionsByUserId = (permissionRows || []).reduce((result, item) => {
         if (item.enabled) result[item.user_id] = [...(result[item.user_id] || []), item.permission_key]
@@ -571,23 +571,23 @@ const loadStaffAvailability = useCallback(async () => {
   ])
 
   if (blocksResult.error) {
-    setMessage(tr('เนเธซเธฅเธ”เธเนเธงเธเน€เธงเธฅเธฒเธ—เธตเน Block เนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not load blocked times: ') + blocksResult.error.message)
+    setMessage(tr('โหลดช่วงเวลาที่ Block ไม่สำเร็จ: ', 'Could not load blocked times: ') + blocksResult.error.message)
   } else {
     setStaffTimeBlocks(blocksResult.data || [])
   }
 
   if (daysOffResult.error) {
-    setMessage(tr('เนเธซเธฅเธ”เธงเธฑเธเธซเธขเธธเธ”เธเนเธฒเธเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not load barber days off: ') + daysOffResult.error.message)
+    setMessage(tr('โหลดวันหยุดช่างไม่สำเร็จ: ', 'Could not load barber days off: ') + daysOffResult.error.message)
   } else {
     setWeeklyDaysOff(daysOffResult.data || [])
   }
   if (leavesResult.error) {
-    setMessage(tr('เนเธซเธฅเธ”เธเนเธญเธกเธนเธฅเธงเธฑเธเธฅเธฒเธเนเธฒเธเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not load barber leave: ') + leavesResult.error.message)
+    setMessage(tr('โหลดข้อมูลวันลาช่างไม่สำเร็จ: ', 'Could not load barber leave: ') + leavesResult.error.message)
   } else {
     setBarberLeaves(leavesResult.data || [])
   }
   if (shopDatesResult.error) {
-    setMessage(tr('เนเธซเธฅเธ”เธงเธฑเธเธเธดเธ”เธฃเนเธฒเธเนเธกเนเธชเธณเน€เธฃเนเธเธญเธข: ', 'Could not load shop closed dates: ') + shopDatesResult.error.message)
+    setMessage(tr('โหลดวันปิดร้านไม่สำเร็จอย: ', 'Could not load shop closed dates: ') + shopDatesResult.error.message)
   } else {
     setShopClosedDates((shopDatesResult.data || []).map(item => item.closed_date))
   }
@@ -638,13 +638,13 @@ const loadStaffAvailability = useCallback(async () => {
         const normalizedPhone = phone.replace(/[^0-9]/g, '')
 
         if (!fullName.trim()) {
-          throw new Error(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ', 'Please enter your full name.'))
+          throw new Error(tr('กรุณากรอกชื่อ-นามสกุล', 'Please enter your full name.'))
         }
         if (normalizedPhone.length < 9 || normalizedPhone.length > 15) {
-          throw new Error(   tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 9โ€“15 เธซเธฅเธฑเธ', 'Please enter a phone number with 9โ€“15 digits.') )
+          throw new Error(   tr('กรุณากรอกเบอร์โทรศัพท์ 9–15 หลัก', 'Please enter a phone number with 9โ€“15 digits.') )
         }
         if (password.length < 6) {
-          throw new Error(   tr('เธฃเธซเธฑเธชเธเนเธฒเธเธ•เนเธญเธเธกเธตเธญเธขเนเธฒเธเธเนเธญเธข 6 เธ•เธฑเธงเธญเธฑเธเธฉเธฃ', 'Password must be at least 6 characters.') )
+          throw new Error(   tr('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', 'Password must be at least 6 characters.') )
         }
 
         const { data, error } = await supabase.auth.signUp({
@@ -662,9 +662,9 @@ const loadStaffAvailability = useCallback(async () => {
 
       setMessage(
   data.session
-    ? tr('เธชเธกเธฑเธเธฃเธชเธกเธฒเธเธดเธเธชเธณเน€เธฃเนเธ', 'Registration successful')
+    ? tr('สมัครสมาชิกสำเร็จ', 'Registration successful')
     : tr(
-        'เธชเธกเธฑเธเธฃเธชเธกเธฒเธเธดเธเธชเธณเน€เธฃเนเธ เธเธฃเธธเธ“เธฒเธ•เธฃเธงเธเธชเธญเธเธญเธตเน€เธกเธฅเน€เธเธทเนเธญเธขเธทเธเธขเธฑเธเธเธฑเธเธเธต',
+        'สมัครสมาชิกสำเร็จ กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชี',
         'Registration successful. Please check your email to confirm your account.'
       )
 )
@@ -674,11 +674,11 @@ const loadStaffAvailability = useCallback(async () => {
     password,
   })
   if (error) throw error
-  setMessage(tr('เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธชเธณเน€เธฃเนเธ', 'Login successful'))
+  setMessage(tr('เข้าสู่ระบบสำเร็จ', 'Login successful'))
 }
 } catch (error) {
   setMessage(
-    error.message || tr('เน€เธเธดเธ”เธเนเธญเธเธดเธ”เธเธฅเธฒเธ” เธเธฃเธธเธ“เธฒเธฅเธญเธเนเธซเธกเน', 'Something went wrong. Please try again.')
+    error.message || tr('เกิดข้อผิดพลาด กรุณาลองใหม่', 'Something went wrong. Please try again.')
   )
 }finally {
   setLoading(false)
@@ -698,7 +698,7 @@ const loadStaffAvailability = useCallback(async () => {
 
     if (error) {
       setMessage(tr(
-        `เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธ”เนเธงเธข Google เนเธกเนเธชเธณเน€เธฃเนเธ: ${error.message}`,
+        `เข้าสู่ระบบด้วย Google ไม่สำเร็จ: ${error.message}`,
         `Google sign-in failed: ${error.message}`
       ))
       setLoading(false)
@@ -719,7 +719,7 @@ const loadStaffAvailability = useCallback(async () => {
 
     if (error) {
       setMessage(tr(
-        `เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธ”เนเธงเธข Apple เนเธกเนเธชเธณเน€เธฃเนเธ: ${error.message}`,
+        `เข้าสู่ระบบด้วย Apple ไม่สำเร็จ: ${error.message}`,
         `Apple sign-in failed: ${error.message}`
       ))
       setLoading(false)
@@ -737,9 +737,9 @@ const loadStaffAvailability = useCallback(async () => {
       const normalizedPhone = phone.replace(/[^0-9]/g, '')
       const normalizedName = fullName.trim()
 
-      if (!normalizedName) throw new Error(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ', 'Please enter your full name.'))
+      if (!normalizedName) throw new Error(tr('กรุณากรอกชื่อ-นามสกุล', 'Please enter your full name.'))
       if (normalizedPhone.length < 9 || normalizedPhone.length > 15) {
-        throw new Error(   tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 9โ€“15 เธซเธฅเธฑเธ', 'Please enter a phone number with 9โ€“15 digits.') )
+        throw new Error(   tr('กรุณากรอกเบอร์โทรศัพท์ 9–15 หลัก', 'Please enter a phone number with 9โ€“15 digits.') )
       }
 
       const { data, error } = await supabase
@@ -765,7 +765,7 @@ const loadStaffAvailability = useCallback(async () => {
           if (readError) throw readError
           if (existing) {
   setCustomer(existing)
-  setMessage(tr('เธเธเธเนเธญเธกเธนเธฅเธชเธกเธฒเธเธดเธเน€เธ”เธดเธกเนเธฅเนเธง', 'Existing member information found.'))
+  setMessage(tr('พบข้อมูลสมาชิกเดิมแล้ว', 'Existing member information found.'))
   return
 }
 }
@@ -773,10 +773,10 @@ throw error
 }
 
 setCustomer(data)
-setMessage(tr('เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเธชเธกเธฒเธเธดเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Member information saved successfully.'))
+setMessage(tr('บันทึกข้อมูลสมาชิกเรียบร้อยแล้ว', 'Member information saved successfully.'))
 } catch (error) {
   setMessage(
-    error.message || tr('เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเนเธกเนเธชเธณเน€เธฃเนเธ', 'Failed to save member information.')
+    error.message || tr('บันทึกข้อมูลไม่สำเร็จ', 'Failed to save member information.')
   )
 } finally {
   setLoading(false)
@@ -799,7 +799,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
   async function handleBarberAvatarUpload(event) {
     const file = event.target.files?.[0]
     if (!file || !user || !isBarber) return
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setMessage(tr('เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธฃเธนเธ JPG, PNG เธซเธฃเธทเธญ WebP', 'Choose a JPG, PNG, or WebP image.')); setAvatarFileInputKey(v => v + 1); return }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setMessage(tr('กรุณาเลือกรูป JPG, PNG หรือ WebP', 'Choose a JPG, PNG, or WebP image.')); setAvatarFileInputKey(v => v + 1); return }
     if (file.size > 5 * 1024 * 1024) { setMessage(tr('\u0e02\u0e19\u0e32\u0e14\u0e44\u0e1f\u0e25\u0e4c\u0e15\u0e49\u0e2d\u0e07\u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e19 5 MB', 'Image must be 5 MB or smaller.')); setAvatarFileInputKey(v => v + 1); return }
     setAvatarUploading(true); setMessage('')
     try {
@@ -815,9 +815,9 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
         const { error: uploadError } = await supabase.storage.from('fade-avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' }); if (uploadError) throw uploadError
         const { data: publicData } = supabase.storage.from('fade-avatars').getPublicUrl(path)
         const { data, error } = await supabase.from('profiles').update({ avatar_url: publicData.publicUrl + '?v=' + Date.now() }).eq('id', user.id).eq('role', 'barber').select('id, full_name, phone, role, is_active, avatar_url').single()
-        if (error) throw error; setStaffProfile(data); setMessage(tr('เธญเธฑเธเน€เธ”เธ•เธฃเธนเธเนเธเธฃเนเธเธฅเนเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Profile photo updated successfully.'))
+        if (error) throw error; setStaffProfile(data); setMessage(tr('อัปเดตรูปโปรไฟล์เรียบร้อยแล้ว', 'Profile photo updated successfully.'))
       } finally { URL.revokeObjectURL(sourceUrl) }
-    } catch (error) { console.error('handleBarberAvatarUpload:', error); setMessage(error.message || tr('เธญเธฑเธเนเธซเธฅเธ”เธฃเธนเธเนเธกเนเธชเธณเน€เธฃเนเธ', 'Could not upload profile photo.')) }
+    } catch (error) { console.error('handleBarberAvatarUpload:', error); setMessage(error.message || tr('อัปโหลดรูปไม่สำเร็จ', 'Could not upload profile photo.')) }
     finally { setAvatarUploading(false); setAvatarFileInputKey(v => v + 1) }
   }
   async function removeBarberAvatar() {
@@ -841,11 +841,11 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     const normalizedName = barberAccountName.trim()
     const normalizedPhone = barberAccountPhone.replace(/[^0-9]/g, '')
     if (!normalizedName) {
-      setMessage(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ', 'Please enter your full name.'))
+      setMessage(tr('กรุณากรอกชื่อ-นามสกุล', 'Please enter your full name.'))
       return
     }
     if (normalizedPhone.length < 9 || normalizedPhone.length > 15) {
-      setMessage(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 9โ€“15 เธซเธฅเธฑเธ', 'Please enter a phone number with 9โ€“15 digits.'))
+      setMessage(tr('กรุณากรอกเบอร์โทรศัพท์ 9–15 หลัก', 'Please enter a phone number with 9โ€“15 digits.'))
       return
     }
     setBarberAccountSaving(true)
@@ -858,15 +858,15 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
         .select('id, full_name, phone, role, is_active, avatar_url')
         .single()
       if (error) throw error
-      if (!data) throw new Error(tr('เนเธกเนเธเธเธเนเธญเธกเธนเธฅเธเธฑเธเธเธตเธเนเธฒเธ', 'Barber account could not be found.'))
+      if (!data) throw new Error(tr('ไม่พบข้อมูลบัญชีช่าง', 'Barber account could not be found.'))
       setStaffProfile(data)
       await supabase.auth.updateUser({
         data: { ...user.user_metadata, full_name: normalizedName, phone: normalizedPhone },
       })
-      setMessage(tr('เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเธเธฑเธเธเธตเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Account details saved successfully.'))
+      setMessage(tr('บันทึกข้อมูลบัญชีเรียบร้อยแล้ว', 'Account details saved successfully.'))
     } catch (error) {
       console.error('saveBarberAccountDetails:', error)
-      setMessage(error.message || tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเธเธฑเธเธเธตเนเธ”เน', 'Could not save account details.'))
+      setMessage(error.message || tr('ไม่สามารถบันทึกข้อมูลบัญชีได้', 'Could not save account details.'))
     } finally {
       setBarberAccountSaving(false)
     }
@@ -878,11 +878,11 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     const normalizedName = accountEditName.trim()
     const normalizedPhone = accountEditPhone.replace(/[^0-9]/g, '')
     if (!normalizedName) {
-      setMessage(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ', 'Please enter your full name.'))
+      setMessage(tr('กรุณากรอกชื่อ-นามสกุล', 'Please enter your full name.'))
       return
     }
     if (normalizedPhone.length < 9 || normalizedPhone.length > 15) {
-      setMessage(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 9โ€“15 เธซเธฅเธฑเธ', 'Please enter a phone number with 9โ€“15 digits.'))
+      setMessage(tr('กรุณากรอกเบอร์โทรศัพท์ 9–15 หลัก', 'Please enter a phone number with 9โ€“15 digits.'))
       return
     }
     setAccountSaving(true)
@@ -896,17 +896,17 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
         .select('id, full_name, phone, email')
         .single()
       if (error) throw error
-      if (!data) throw new Error(tr('เนเธกเนเธเธเธเนเธญเธกเธนเธฅเธชเธกเธฒเธเธดเธเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃเนเธเนเนเธ', 'Member profile could not be found.'))
+      if (!data) throw new Error(tr('ไม่พบข้อมูลสมาชิกที่ต้องการแก้ไข', 'Member profile could not be found.'))
       setCustomer(data)
       setAccountEditing(false)
       const { error: metadataError } = await supabase.auth.updateUser({
         data: { ...user.user_metadata, full_name: normalizedName, phone: normalizedPhone },
       })
       if (metadataError) console.warn('Could not sync account metadata:', metadataError.message)
-      setMessage(tr('เธญเธฑเธเน€เธ”เธ•เธเธทเนเธญเนเธฅเธฐเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เนเนเธเธฃเธฐเธเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Your name and phone number have been updated.'))
+      setMessage(tr('อัปเดตชื่อและเบอร์โทรศัพท์ในระบบเรียบร้อยแล้ว', 'Your name and phone number have been updated.'))
     } catch (error) {
       console.error('saveAccountDetails:', error)
-      setMessage(error.message || tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธญเธฑเธเน€เธ”เธ•เธเนเธญเธกเธนเธฅเธเธฑเธเธเธตเนเธ”เน', 'Could not update account details.'))
+      setMessage(error.message || tr('ไม่สามารถอัปเดตข้อมูลบัญชีได้', 'Could not update account details.'))
     } finally {
       setAccountSaving(false)
     }
@@ -920,34 +920,34 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
 
   try {
     if (!cancellationPolicyAccepted) {
-      throw new Error(tr('เธเธฃเธธเธ“เธฒเธญเนเธฒเธเนเธฅเธฐเธขเธญเธกเธฃเธฑเธเธเธเธฃเธฐเน€เธเธตเธขเธเธเธฒเธฃเธขเธเน€เธฅเธดเธเธเธดเธงเธเนเธญเธเธขเธทเธเธขเธฑเธเธเธฒเธฃเธเธญเธ', 'Please read and accept the cancellation policy before confirming your booking.'))
+      throw new Error(tr('กรุณาอ่านและยอมรับกฎระเบียบการยกเลิกคิวก่อนยืนยันการจอง', 'Please read and accept the cancellation policy before confirming your booking.'))
     }
     if (!user || !customer) {
-      throw new Error(tr('เธเธฃเธธเธ“เธฒเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธเนเธญเธเธเธญเธเธเธดเธง', 'Please log in before booking.'))
+      throw new Error(tr('กรุณาเข้าสู่ระบบก่อนจองคิว', 'Please log in before booking.'))
     }
 
     if (!selectedService) {
-      throw new Error(tr('เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธเธฃเธดเธเธฒเธฃ', 'Please select a service.'))
+      throw new Error(tr('กรุณาเลือกบริการ', 'Please select a service.'))
     }
 
     if (!selectedDate || !selectedTime) {
-      throw new Error(tr('เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเนเธฅเธฐเน€เธงเธฅเธฒ', 'Please select a date and time.'))
+      throw new Error(tr('กรุณาเลือกวันที่และเวลา', 'Please select a date and time.'))
     }
     if (shopClosedDates.includes(selectedDate)) {
-      throw new Error(tr('เธฃเนเธฒเธเธเธดเธ”เนเธซเนเธเธฃเธดเธเธฒเธฃเนเธเธงเธฑเธเธ—เธตเนเน€เธฅเธทเธญเธ', 'The shop is closed on the selected date.'))
+      throw new Error(tr('ร้านปิดให้บริการในวันที่เลือก', 'The shop is closed on the selected date.'))
     }
 
     const startsAt = new Date(`${selectedDate}T${selectedTime}:00+07:00`)
 
     if (Number.isNaN(startsAt.getTime()) || startsAt <= new Date()) {
-      throw new Error(tr('เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเน€เธงเธฅเธฒเนเธเธญเธเธฒเธเธ•', 'Please select a future time.'))
+      throw new Error(tr('กรุณาเลือกเวลาในอนาคต', 'Please select a future time.'))
     }
 
     const maxDate = new Date()
     maxDate.setDate(maxDate.getDate() + 14)
 
     if (startsAt > maxDate) {
-      throw new Error(tr('เธเธญเธเธฅเนเธงเธเธซเธเนเธฒเนเธ”เนเนเธกเนเน€เธเธดเธ 14 เธงเธฑเธ', 'Bookings can be made up to 14 days in advance.'))
+      throw new Error(tr('จองล่วงหน้าได้ไม่เกิน 14 วัน', 'Bookings can be made up to 14 days in advance.'))
     }
 
     const { data, error } = await supabase.rpc('create_customer_booking', {
@@ -961,24 +961,24 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     const result = Array.isArray(data) ? data[0] : data
 
     if (!result) {
-      throw new Error(tr('เธฃเธฐเธเธเนเธกเนเนเธ”เนเธชเนเธเธเนเธญเธกเธนเธฅเธขเธทเธเธขเธฑเธเธเธฒเธฃเธเธญเธเธเธฅเธฑเธเธกเธฒ', 'The booking system did not return confirmation details.'))
+      throw new Error(tr('ระบบไม่ได้ส่งข้อมูลยืนยันการจองกลับมา', 'The booking system did not return confirmation details.'))
     }
 
     setBookingResult(result)
     setShowBookingModal(false)
     await loadPublicAvailability()
-    setMessage(tr('เธเธญเธเธเธดเธงเธชเธณเน€เธฃเนเธเนเธฅเนเธง!', 'Booking successful!'))
+    setMessage(tr('จองคิวสำเร็จแล้ว!', 'Booking successful!'))
 
     await loadBookings()
   } catch (error) {
-    setMessage(error.message || tr('เธเธญเธเธเธดเธงเนเธกเนเธชเธณเน€เธฃเนเธ', 'Booking failed.'))
+    setMessage(error.message || tr('จองคิวไม่สำเร็จ', 'Booking failed.'))
   } finally {
     setLoading(false)
   }
 }
 
   async function handleCancelBooking(bookingId) {
-    if (!window.confirm(tr('เธ•เนเธญเธเธเธฒเธฃเธขเธเน€เธฅเธดเธเธเธฒเธฃเธเธญเธเธเธดเธงเธเธตเนเนเธเนเธซเธฃเธทเธญเนเธกเน?', 'Are you sure you want to cancel this booking?'))) return
+    if (!window.confirm(tr('ต้องการยกเลิกการจองคิวนี้ใช่หรือไม่?', 'Are you sure you want to cancel this booking?'))) return
 
     setLoading(true)
     setMessage('')
@@ -989,10 +989,10 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       })
       if (error) throw error
 
-      setMessage(tr('เธขเธเน€เธฅเธดเธเธเธฒเธฃเธเธญเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Booking cancelled successfully.'))
+      setMessage(tr('ยกเลิกการจองเรียบร้อยแล้ว', 'Booking cancelled successfully.'))
       await loadBookings()
     } catch (error) {
-      setMessage(error.message || tr('เธขเธเน€เธฅเธดเธเธเธฒเธฃเธเธญเธเนเธกเนเธชเธณเน€เธฃเนเธ', 'Failed to cancel booking.'))
+      setMessage(error.message || tr('ยกเลิกการจองไม่สำเร็จ', 'Failed to cancel booking.'))
     } finally {
       setLoading(false)
     }
@@ -1004,7 +1004,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     if (!['customer', 'barber', 'manager', 'owner'].includes(nextRole) || nextRole === currentRole) return
     const roleNames = { customer: 'Customer', barber: 'Barber', manager: 'Manager', owner: 'Owner' }
     if (!window.confirm(tr(
-      `เธขเธทเธเธขเธฑเธเน€เธเธฅเธตเนเธขเธ Role เธเธฒเธ ${roleNames[currentRole]} เน€เธเนเธ ${roleNames[nextRole]} เนเธเนเธซเธฃเธทเธญเนเธกเน?`,
+      `ยืนยันเปลี่ยน Role จาก ${roleNames[currentRole]} เป็น ${roleNames[nextRole]} ใช่หรือไม่?`,
       `Change role from ${roleNames[currentRole]} to ${roleNames[nextRole]}?`
     ))) return
 
@@ -1016,15 +1016,15 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       })
       if (error) throw error
       const updatedRole = Array.isArray(data) ? data[0]?.role : data?.role
-      if (updatedRole !== nextRole) throw new Error(tr('เธฃเธฐเธเธเนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธขเธทเธเธขเธฑเธ Role เนเธซเธกเนเนเธ”เน', 'The new role could not be verified.'))
+      if (updatedRole !== nextRole) throw new Error(tr('ระบบไม่สามารถยืนยัน Role ใหม่ได้', 'The new role could not be verified.'))
       setSelectedCustomer(prev => prev && String(prev.id) === String(customer.id) ? { ...prev, role: nextRole } : prev)
       setOwnerCustomers(prev => prev.map(item => String(item.id) === String(customer.id) ? { ...item, role: nextRole } : item))
       await Promise.all([loadOwnerCustomers(), loadBookingData()])
       setSelectedCustomer(null)
-      alert(tr('เน€เธเธฅเธตเนเธขเธ Role เธชเธณเน€เธฃเนเธเนเธฅเนเธง', 'Account role updated successfully.'))
+      alert(tr('เปลี่ยน Role สำเร็จแล้ว', 'Account role updated successfully.'))
     } catch (error) {
       console.error('handleCustomerRoleChange:', error)
-      alert(error.message || tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เน€เธเธฅเธตเนเธขเธ Role เนเธ”เน', 'Could not update account role.'))
+      alert(error.message || tr('ไม่สามารถเปลี่ยน Role ได้', 'Could not update account role.'))
     } finally {
       setCustomerEditSaving(false)
     }
@@ -1044,10 +1044,10 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       const savedPermissions = (data || []).filter(item => item.enabled).map(item => item.permission_key)
       setSelectedCustomer(prev => prev && String(prev.id) === String(customer.id) ? { ...prev, managerPermissions: savedPermissions } : prev)
       setOwnerCustomers(prev => prev.map(item => String(item.id) === String(customer.id) ? { ...item, managerPermissions: savedPermissions } : item))
-      setMessage(tr('เธเธฑเธเธ—เธถเธเธชเธดเธ—เธเธดเนเธเธนเนเธเธฑเธ”เธเธฒเธฃเนเธฅเนเธง', 'Manager permissions saved.'))
+      setMessage(tr('บันทึกสิทธิ์ผู้จัดการแล้ว', 'Manager permissions saved.'))
     } catch (error) {
       console.error('handleManagerPermissionsSave:', error)
-      setMessage(error.message || tr('เธเธฑเธเธ—เธถเธเธชเธดเธ—เธเธดเนเนเธกเนเธชเธณเน€เธฃเนเธ', 'Could not save permissions.'))
+      setMessage(error.message || tr('บันทึกสิทธิ์ไม่สำเร็จ', 'Could not save permissions.'))
     } finally {
       setCustomerEditSaving(false)
     }
@@ -1063,7 +1063,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
 
   async function saveCustomerDetails(customerId) {
     if (!customerId || !customerEditName.trim() || !customerEditPhone.trim()) {
-      alert(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธเธทเนเธญเธฅเธนเธเธเนเธฒเนเธฅเธฐเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน', 'Please enter the customer name and phone number.'))
+      alert(tr('กรุณากรอกชื่อลูกค้าและเบอร์โทรศัพท์', 'Please enter the customer name and phone number.'))
       return
     }
 
@@ -1104,10 +1104,10 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       )
 
       setEditingCustomerId('')
-      alert(tr('เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Customer details saved successfully.'))
+      alert(tr('บันทึกข้อมูลลูกค้าเรียบร้อยแล้ว', 'Customer details saved successfully.'))
     } catch (error) {
       console.error('saveCustomerDetails:', error)
-      alert(error.message || tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒเนเธ”เน', 'Could not save customer details.'))
+      alert(error.message || tr('ไม่สามารถบันทึกข้อมูลลูกค้าได้', 'Could not save customer details.'))
     } finally {
       setCustomerEditSaving(false)
     }
@@ -1117,7 +1117,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     return (
       <div className="customer-edit-form">
         <label>
-          {tr('เธเธทเนเธญเธฅเธนเธเธเนเธฒ', 'Customer name')}
+          {tr('ชื่อลูกค้า', 'Customer name')}
           <input
             value={customerEditName}
             onChange={event => setCustomerEditName(event.target.value)}
@@ -1125,7 +1125,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
           />
         </label>
         <label>
-          {tr('เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน', 'Phone number')}
+          {tr('เบอร์โทรศัพท์', 'Phone number')}
           <input
             value={customerEditPhone}
             onChange={event => setCustomerEditPhone(event.target.value)}
@@ -1134,8 +1134,8 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
         </label>
         <label>
           {customerEditNotes.trim()
-            ? tr('โ๏ธ เนเธเนเนเธเธเธฑเธเธ—เธถเธ', 'โ๏ธ Edit notes')
-            : tr('+ เน€เธเธดเนเธกเธเธฑเธเธ—เธถเธเน€เธเธดเนเธกเน€เธ•เธดเธก', '+ Add notes')}
+            ? tr('✏️ แก้ไขบันทึก', '✏️ Edit notes')
+            : tr('+ เพิ่มบันทึกเพิ่มเติม', '+ Add notes')}
           <textarea
             value={customerEditNotes}
             onChange={event => setCustomerEditNotes(event.target.value)}
@@ -1149,14 +1149,14 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
             onClick={() => saveCustomerDetails(customerId)}
             disabled={customerEditSaving}
           >
-            {customerEditSaving ? tr('เธเธณเธฅเธฑเธเธเธฑเธเธ—เธถเธ...', 'Saving...') : tr('เธเธฑเธเธ—เธถเธ', 'Save')}
+            {customerEditSaving ? tr('กำลังบันทึก...', 'Saving...') : tr('บันทึก', 'Save')}
           </button>
           <button
             type="button"
             onClick={() => setEditingCustomerId('')}
             disabled={customerEditSaving}
           >
-            {tr('เธขเธเน€เธฅเธดเธ', 'Cancel')}
+            {tr('ยกเลิก', 'Cancel')}
           </button>
         </div>
       </div>
@@ -1186,7 +1186,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
         })
         if (error) throw error
         const updated = Array.isArray(data) ? data[0] : data
-        if (!updated?.id) throw new Error(tr('เธฃเธฐเธเธเนเธกเนเธขเธทเธเธขเธฑเธเธเธฒเธฃเธญเธฑเธเน€เธ”เธ•เธเธดเธง', 'The booking update was not confirmed by the server.'))
+        if (!updated?.id) throw new Error(tr('ระบบไม่ยืนยันการอัปเดตคิว', 'The booking update was not confirmed by the server.'))
       } else {
         const { data, error } = await supabase
           .from('bookings')
@@ -1195,14 +1195,14 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
           .select('id')
           .maybeSingle()
         if (error) throw error
-        if (!data?.id) throw new Error(tr('เนเธกเนเธเธเธเธดเธงเธซเธฃเธทเธญเนเธกเนเธกเธตเธชเธดเธ—เธเธดเนเนเธเนเนเธ', 'Booking not found or you do not have permission to update it.'))
+        if (!data?.id) throw new Error(tr('ไม่พบคิวหรือไม่มีสิทธิ์แก้ไข', 'Booking not found or you do not have permission to update it.'))
       }
 
-      setMessage(tr('เธญเธฑเธเน€เธ”เธ•เธเธดเธงเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Booking updated.'))
+      setMessage(tr('อัปเดตคิวเรียบร้อยแล้ว', 'Booking updated.'))
       await loadOwnerBookings()
       return true
     } catch (error) {
-      setMessage(error.message || tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธญเธฑเธเน€เธ”เธ•เธเธดเธงเนเธ”เน', 'Could not update booking.'))
+      setMessage(error.message || tr('ไม่สามารถอัปเดตคิวได้', 'Could not update booking.'))
       return false
     } finally {
       setBookingActionLoading(false)
@@ -1214,7 +1214,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     if (!isStaffDashboard || ownerWalkInSaving) return
     const service = services.find(item => String(item.id) === String(ownerWalkInService))
     if (!service || !ownerWalkInBarber || !ownerWalkInTime) {
-      setMessage(tr('เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธเธฃเธดเธเธฒเธฃ เธเนเธฒเธ เนเธฅเธฐเน€เธงเธฅเธฒเนเธซเนเธเธฃเธเธ–เนเธงเธ', 'Please select a service, barber and time.'))
+      setMessage(tr('กรุณาเลือกบริการ ช่าง และเวลาให้ครบถ้วน', 'Please select a service, barber and time.'))
       return
     }
     const today = bangkokDate()
@@ -1222,7 +1222,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     const endsAt = new Date(startsAt.getTime() + Number(service.duration_minutes || 60) * 60000)
     const shopClose = new Date(today + 'T20:00:00+07:00')
     if (endsAt > shopClose) {
-      setMessage(tr('เธเธฃเธดเธเธฒเธฃเธเธตเนเธชเธดเนเธเธชเธธเธ”เน€เธเธดเธเน€เธงเธฅเธฒเธเธดเธ”เธฃเนเธฒเธ 20:00 เธ.', 'This service would finish after the 20:00 closing time.'))
+      setMessage(tr('บริการนี้สิ้นสุดเกินเวลาปิดร้าน 20:00 น.', 'This service would finish after the 20:00 closing time.'))
       return
     }
     setOwnerWalkInSaving(true)
@@ -1239,9 +1239,9 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       if (error) throw error
       const created = Array.isArray(data) ? data[0] : data
       if (!created?.booking_id) {
-        throw new Error(tr('เธฃเธฐเธเธเนเธกเนเนเธ”เนเธชเนเธเธเนเธญเธกเธนเธฅเธขเธทเธเธขเธฑเธเธเธฒเธฃเน€เธเธดเนเธกเธเธดเธงเธเธฅเธฑเธเธกเธฒ', 'The booking system did not return confirmation details.'))
+        throw new Error(tr('ระบบไม่ได้ส่งข้อมูลยืนยันการเพิ่มคิวกลับมา', 'The booking system did not return confirmation details.'))
       }
-      setMessage(tr('เน€เธเธดเนเธกเธเธดเธงเธซเธเนเธฒเธฃเนเธฒเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Walk-in booking added successfully.') + (created.queue_number ? ' ยท ' + tr('เธเธดเธงเธ—เธตเน', 'Queue') + ' ' + created.queue_number : ''))
+      setMessage(tr('เพิ่มคิวหน้าร้านเรียบร้อยแล้ว', 'Walk-in booking added successfully.') + (created.queue_number ? ' · ' + tr('คิวที่', 'Queue') + ' ' + created.queue_number : ''))
       setOwnerWalkInName('')
       setOwnerWalkInPhone('')
       setOwnerWalkInEmail('')
@@ -1252,7 +1252,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       setShowOwnerAddBooking(false)
       await Promise.all([loadOwnerBookings(), loadStaffAvailability()])
     } catch (error) {
-      setMessage(error?.message || tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เน€เธเธดเนเธกเธเธดเธงเนเธ”เน เธเธฃเธธเธ“เธฒเธฅเธญเธเธญเธตเธเธเธฃเธฑเนเธ', 'Could not add the booking. Please try again.'))
+      setMessage(error?.message || tr('ไม่สามารถเพิ่มคิวได้ กรุณาลองอีกครั้ง', 'Could not add the booking. Please try again.'))
     } finally {
       setOwnerWalkInSaving(false)
     }
@@ -1292,7 +1292,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     const existingBlock = getScheduleBlock(barberId, hour)
 
     if (existingBlock) {
-      if (!window.confirm(tr('เธ•เนเธญเธเธเธฒเธฃเธเธฅเธ” Block เธเนเธงเธเน€เธงเธฅเธฒเธเธตเนเนเธเนเธซเธฃเธทเธญเนเธกเน?', 'Unblock this time slot?'))) return
+      if (!window.confirm(tr('ต้องการปลด Block ช่วงเวลานี้ใช่หรือไม่?', 'Unblock this time slot?'))) return
       setLoading(true)
       const { error } = await supabase
         .from('barber_time_blocks')
@@ -1301,7 +1301,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       if (error) {
         setMessage(error.message)
       } else {
-        setMessage(tr('เน€เธเธดเธ”เธเนเธงเธเน€เธงเธฅเธฒเธเธฅเธฑเธเธกเธฒเนเธฅเนเธง', 'Time slot is open again.'))
+        setMessage(tr('เปิดช่วงเวลากลับมาแล้ว', 'Time slot is open again.'))
       }
       await loadStaffAvailability()
       setLoading(false)
@@ -1309,7 +1309,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     }
 
     if (getScheduleBooking(barberId, hour) || isScheduleDayOff(barberId)) {
-      setMessage(tr('เธเนเธงเธเน€เธงเธฅเธฒเธเธตเนเธกเธตเธเธดเธงเธซเธฃเธทเธญเน€เธเนเธเธงเธฑเธเธซเธขเธธเธ”เธญเธขเธนเนเนเธฅเนเธง', 'This slot is already booked or is a day off.'))
+      setMessage(tr('ช่วงเวลานี้มีคิวหรือเป็นวันหยุดอยู่แล้ว', 'This slot is already booked or is a day off.'))
       return
     }
 
@@ -1318,7 +1318,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     )
     const endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000)
     if (startsAt <= new Date()) {
-      setMessage(tr('เนเธกเนเธชเธฒเธกเธฒเธฃเธ– Block เน€เธงเธฅเธฒเนเธเธญเธ”เธตเธ•เนเธ”เน', 'Past time slots cannot be blocked.'))
+      setMessage(tr('ไม่สามารถ Block เวลาในอดีตได้', 'Past time slots cannot be blocked.'))
       return
     }
 
@@ -1331,7 +1331,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     if (error) {
       setMessage(error.message)
     } else {
-      setMessage(tr('Block เธเนเธงเธเน€เธงเธฅเธฒเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Time slot blocked.'))
+      setMessage(tr('Block ช่วงเวลาเรียบร้อยแล้ว', 'Time slot blocked.'))
     }
     await loadStaffAvailability()
     setLoading(false)
@@ -1346,7 +1346,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       : await supabase.from('shop_closed_dates').delete().eq('closed_date', closedDate)
     if (result.error) setMessage(result.error.message)
     else {
-      setMessage(enabled ? tr('เน€เธเธดเนเธกเธงเธฑเธเธเธดเธ”เธฃเนเธฒเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Closed date added.') : tr('เธขเธเน€เธฅเธดเธเธงเธฑเธเธเธดเธ”เธฃเนเธฒเธเนเธฅเนเธง', 'Closed date removed.'))
+      setMessage(enabled ? tr('เพิ่มวันปิดร้านเรียบร้อยแล้ว', 'Closed date added.') : tr('ยกเลิกวันปิดร้านแล้ว', 'Closed date removed.'))
       setClosedDateDraft(bangkokDate())
     }
     await loadStaffAvailability()
@@ -1380,7 +1380,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     if (error) {
       setMessage(error.message)
     } else {
-      setMessage(tr('เธเธฑเธเธ—เธถเธเธงเธฑเธเธซเธขเธธเธ”เธเธฃเธฐเธเธณเธชเธฑเธเธ”เธฒเธซเนเนเธฅเนเธง', 'Weekly day off saved.'))
+      setMessage(tr('บันทึกวันหยุดประจำสัปดาห์แล้ว', 'Weekly day off saved.'))
     }
     await loadStaffAvailability()
     setLoading(false)
@@ -1405,7 +1405,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     const barberId = selectedDayOffBarberId || barbers[0]?.id
     if (!canManageSchedule || !barberId || !leaveStartDate || !leaveEndDate) return
     if (leaveEndDate < leaveStartDate) {
-      setMessage(tr('เธงเธฑเธเธ—เธตเนเธชเธดเนเธเธชเธธเธ”เธ•เนเธญเธเนเธกเนเธเนเธญเธเธงเธฑเธเธ—เธตเนเน€เธฃเธดเนเธกเธฅเธฒ', 'End date cannot be before start date.'))
+      setMessage(tr('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มลา', 'End date cannot be before start date.'))
       return
     }
 
@@ -1418,7 +1418,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
         p_end_date: leaveEndDate,
       })
       if (bookingCheckError) {
-        setMessage(tr('เธ•เธฃเธงเธเธชเธญเธเธเธดเธงเธ—เธตเนเธกเธตเธญเธขเธนเนเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not check existing bookings: ') + bookingCheckError.message)
+        setMessage(tr('ตรวจสอบคิวที่มีอยู่ไม่สำเร็จ: ', 'Could not check existing bookings: ') + bookingCheckError.message)
         setLoading(false)
         return
       }
@@ -1434,7 +1434,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
         .gt('ends_at', rangeStart.toISOString())
 
       if (bookingCheckError) {
-        setMessage(tr('เธ•เธฃเธงเธเธชเธญเธเธเธดเธงเธ—เธตเนเธกเธตเธญเธขเธนเนเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not check existing bookings: ') + bookingCheckError.message)
+        setMessage(tr('ตรวจสอบคิวที่มีอยู่ไม่สำเร็จ: ', 'Could not check existing bookings: ') + bookingCheckError.message)
         setLoading(false)
         return
       }
@@ -1443,7 +1443,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
 
     if (activeBookingCount) {
       const confirmed = window.confirm(tr(
-        `เธเธเธเธดเธงเธ—เธตเนเธขเธฑเธเนเธเนเธเธฒเธเธญเธขเธนเน ${activeBookingCount} เธเธดเธงเนเธเธเนเธงเธเธงเธฑเธเธ—เธตเนเธฅเธฒ เธซเธฒเธเธ”เธณเน€เธเธดเธเธเธฒเธฃ เธงเธฑเธเธ”เธฑเธเธเธฅเนเธฒเธงเธเธฐเธเธดเธ”เธฃเธฑเธเธเธญเธเนเธซเธกเน เนเธ•เนเธเธดเธงเน€เธ”เธดเธกเธเธฐเนเธกเนเธ–เธนเธเธขเธเน€เธฅเธดเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธด เธ•เนเธญเธเธเธฒเธฃเธ”เธณเน€เธเธดเธเธเธฒเธฃเธ•เนเธญเธซเธฃเธทเธญเนเธกเน?`,
+        `พบคิวที่ยังใช้งานอยู่ ${activeBookingCount} คิวในช่วงวันที่ลา หากดำเนินการ วันดังกล่าวจะปิดรับจองใหม่ แต่คิวเดิมจะไม่ถูกยกเลิกอัตโนมัติ ต้องการดำเนินการต่อหรือไม่?`,
         `There are ${activeBookingCount} active booking(s) during this leave. New bookings will be blocked, but existing bookings will NOT be cancelled. Continue?`
       ))
       if (!confirmed) {
@@ -1463,9 +1463,9 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
       : await supabase.from('barber_leaves').insert(payload)
 
     if (result.error) {
-      setMessage(tr('เธเธฑเธเธ—เธถเธเธงเธฑเธเธฅเธฒเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not save barber leave: ') + result.error.message)
+      setMessage(tr('บันทึกวันลาไม่สำเร็จ: ', 'Could not save barber leave: ') + result.error.message)
     } else {
-      setMessage(tr('เธเธฑเธเธ—เธถเธเธงเธฑเธเธฅเธฒเธเธญเธเธเนเธฒเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Barber leave saved.'))
+      setMessage(tr('บันทึกวันลาของช่างเรียบร้อยแล้ว', 'Barber leave saved.'))
       resetBarberLeaveForm()
       await loadStaffAvailability()
     }
@@ -1474,14 +1474,14 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
 
   async function handleDeleteBarberLeave(leave) {
     if (!canManageSchedule || !leave?.id) return
-    const confirmed = window.confirm(tr('เธขเธทเธเธขเธฑเธเธฅเธเธงเธฑเธเธฅเธฒเธเธตเนเธซเธฃเธทเธญเนเธกเน? เธฃเธฐเธเธเธเธฐเธเธฅเธฑเธเธกเธฒเน€เธเธดเธ”เธฃเธฑเธเธเธญเธเธ•เธฒเธกเธ•เธฒเธฃเธฒเธเธเธเธ•เธด', 'Delete this leave? The barber will become bookable again according to the normal schedule.'))
+    const confirmed = window.confirm(tr('ยืนยันลบวันลานี้หรือไม่? ระบบจะกลับมาเปิดรับจองตามตารางปกติ', 'Delete this leave? The barber will become bookable again according to the normal schedule.'))
     if (!confirmed) return
     setLoading(true)
     const { error } = await supabase.from('barber_leaves').delete().eq('id', leave.id)
-    if (error) setMessage(tr('เธฅเธเธงเธฑเธเธฅเธฒเนเธกเนเธชเธณเน€เธฃเนเธ: ', 'Could not delete leave: ') + error.message)
+    if (error) setMessage(tr('ลบวันลาไม่สำเร็จ: ', 'Could not delete leave: ') + error.message)
     else {
       if (editingLeaveId === leave.id) resetBarberLeaveForm()
-      setMessage(tr('เธฅเธเธงเธฑเธเธฅเธฒเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Leave deleted.'))
+      setMessage(tr('ลบวันลาเรียบร้อยแล้ว', 'Leave deleted.'))
       await loadStaffAvailability()
     }
     setLoading(false)
@@ -1489,7 +1489,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
 
   async function handleDeleteStaffBooking(booking) {
     if (!isOwner || !booking?.id) return
-    const confirmed = window.confirm(tr('เธขเธทเธเธขเธฑเธเธฅเธเธเธดเธงเธเธตเนเธ–เธฒเธงเธฃเนเธเนเธซเธฃเธทเธญเนเธกเน? เน€เธกเธทเนเธญเธฅเธเนเธฅเนเธงเธเธฐเนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธนเนเธเธทเธเนเธ”เน เนเธฅเธฐเธชเธฒเธกเธฒเธฃเธ–เธชเธฃเนเธฒเธเธเธดเธงเนเธซเธกเนเนเธ”เน', 'Permanently delete this booking? This cannot be undone. You can create a new booking afterward.'))
+    const confirmed = window.confirm(tr('ยืนยันลบคิวนี้ถาวรใช่หรือไม่? เมื่อลบแล้วจะไม่สามารถกู้คืนได้ และสามารถสร้างคิวใหม่ได้', 'Permanently delete this booking? This cannot be undone. You can create a new booking afterward.'))
     if (!confirmed) return
     setLoading(true)
     const { error } = await supabase.from('bookings').delete().eq('id', booking.id)
@@ -1500,7 +1500,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     }
     setOwnerBookings((previous) => previous.filter((item) => item.id !== booking.id))
     setSelectedStaffBooking(null)
-    setMessage(tr('เธฅเธเธเธดเธงเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง เธชเธฒเธกเธฒเธฃเธ–เธฅเธเธเธดเธงเนเธซเธกเนเนเธ”เน', 'Booking deleted. You can create a new booking.'))
+    setMessage(tr('ลบคิวเรียบร้อยแล้ว สามารถลงคิวใหม่ได้', 'Booking deleted. You can create a new booking.'))
     setLoading(false)
   }
   async function handleLogout() {
@@ -1526,7 +1526,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
 
  async function handleForgotPassword() {
   if (!email.trim()) {
-    setMessage(tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธญเธตเน€เธกเธฅเธเนเธญเธ', 'Please enter your email address first.'))
+    setMessage(tr('กรุณากรอกอีเมลก่อน', 'Please enter your email address first.'))
     return
   }
 
@@ -1542,7 +1542,7 @@ setMessage(tr('เธเธฑเธเธ—เธถเธเธเน
     error
       ? error.message
       : tr(
-          'เธชเนเธเธฅเธดเธเธเนเธ•เธฑเนเธเธฃเธซเธฑเธชเธเนเธฒเธเนเธซเธกเนเนเธเธขเธฑเธเธญเธตเน€เธกเธฅเนเธฅเนเธง',
+          'ส่งลิงก์ตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว',
           'A password reset link has been sent to your email.'
         )
   )
@@ -1554,12 +1554,12 @@ async function handleUpdatePassword() {
   setMessage('')
 
   if (newPassword.length < 6) {
-    setMessage(tr('เธฃเธซเธฑเธชเธเนเธฒเธเธ•เนเธญเธเธกเธตเธญเธขเนเธฒเธเธเนเธญเธข 6 เธ•เธฑเธงเธญเธฑเธเธฉเธฃ', 'Password must be at least 6 characters.'))
+    setMessage(tr('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', 'Password must be at least 6 characters.'))
     return
   }
 
   if (newPassword !== confirmPassword) {
-    setMessage(tr('เธฃเธซเธฑเธชเธเนเธฒเธเธ—เธฑเนเธเธชเธญเธเธเนเธญเธเนเธกเนเธ•เธฃเธเธเธฑเธ', 'The passwords do not match.'))
+    setMessage(tr('รหัสผ่านทั้งสองช่องไม่ตรงกัน', 'The passwords do not match.'))
     return
   }
 
@@ -1578,7 +1578,7 @@ async function handleUpdatePassword() {
   const { error: signOutError } = await supabase.auth.signOut()
 
   if (signOutError) {
-    setMessage(tr('เน€เธเธฅเธตเนเธขเธเธฃเธซเธฑเธชเธเนเธฒเธเธชเธณเน€เธฃเนเธ เธเธฃเธธเธ“เธฒเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเนเธซเธกเน', 'Password changed successfully. Please sign in again.'))
+    setMessage(tr('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบใหม่', 'Password changed successfully. Please sign in again.'))
     setLoading(false)
     return
   }
@@ -1586,7 +1586,7 @@ async function handleUpdatePassword() {
   setNewPassword('')
   setConfirmPassword('')
   setRecoveryReady(false)
-  setMessage(tr('เน€เธเธฅเธตเนเธขเธเธฃเธซเธฑเธชเธเนเธฒเธเธชเธณเน€เธฃเนเธ เธเธฃเธธเธ“เธฒเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธ”เนเธงเธขเธฃเธซเธฑเธชเธเนเธฒเธเนเธซเธกเน', 'Password changed successfully. Please sign in with your new password.'))
+  setMessage(tr('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่', 'Password changed successfully. Please sign in with your new password.'))
 
   navigate('/login', true)
   setLoading(false)
@@ -1730,7 +1730,7 @@ const renderStaffScheduleCell = (barber, hour) => {
         className={`staff-booking-cell status-${String(booking.status || '').toLowerCase().replace(/\s+/g, '-')}`}
         onClick={() => setSelectedStaffBooking(booking)}
       >
-        <strong>{booking.customer?.full_name || tr('เธฅเธนเธเธเนเธฒ', 'Customer')}</strong>
+        <strong>{booking.customer?.full_name || tr('ลูกค้า', 'Customer')}</strong>
         <small>{booking.service_name_snapshot || '-'}</small>
         {booking.booking_code && <small className="schedule-booking-reference">{booking.booking_code}</small>}
         {booking.source === 'Walk-in' && <small>{tr('Walk-in', 'Walk-in')}</small>}
@@ -1739,12 +1739,12 @@ const renderStaffScheduleCell = (barber, hour) => {
   }
 
   if (scheduleIsShopClosed) {
-    return <span className="staff-day-off-slot">{tr('เธฃเนเธฒเธเธเธดเธ”', 'SHOP CLOSED')}</span>
+    return <span className="staff-day-off-slot">{tr('ร้านปิด', 'SHOP CLOSED')}</span>
   }
 
   if (isScheduleDayOff(barber.id)) {
     const leave = getScheduleLeave(barber.id)
-    return <span className="staff-day-off-slot">{leave ? tr('เธงเธฑเธเธฅเธฒ', 'ON LEAVE') : tr('เธงเธฑเธเธซเธขเธธเธ”', 'DAY OFF')}</span>
+    return <span className="staff-day-off-slot">{leave ? tr('วันลา', 'ON LEAVE') : tr('วันหยุด', 'DAY OFF')}</span>
   }
 
   const block = getScheduleBlock(barber.id, hour)
@@ -1756,9 +1756,9 @@ const renderStaffScheduleCell = (barber, hour) => {
         className="staff-blocked-slot"
         onClick={() => setSelectedScheduleAction({ barber, hour, blocked: true })}
         disabled={loading}
-        title={tr('เธเธ”เน€เธเธทเนเธญเธเธฅเธ” Block', 'Click to unblock this time')}
+        title={tr('กดเพื่อปลด Block', 'Click to unblock this time')}
       >
-        {tr('BLOCKED ยท เธเธฅเธ”', 'BLOCKED ยท OPEN')}
+        {tr('BLOCKED · ปลด', 'BLOCKED · OPEN')}
       </button>
     )
   }
@@ -1775,7 +1775,7 @@ const renderStaffScheduleCell = (barber, hour) => {
       className="staff-open-slot"
       onClick={() => setSelectedScheduleAction({ barber, hour, blocked: false })}
       disabled={loading}
-      title={tr('เธเธ”เน€เธเธทเนเธญ Block เน€เธงเธฅเธฒเธเธตเน', 'Click to block this time')}
+      title={tr('กดเพื่อ Block เวลานี้', 'Click to block this time')}
     >
       +
     </button>
@@ -1850,10 +1850,10 @@ const renderStaffScheduleCell = (barber, hour) => {
         <header><div className="fade-reference-brand"><span>FADE</span><small>BARBER STUDIO</small></div></header>
         <main className="main">
           <StaffPageSkeleton />
-          <p className="sr-only" role="status">เธเธณเธฅเธฑเธเธ•เธฃเธงเธเธชเธญเธเธเธฑเธเธเธตเธเธญเธเธเธธเธ“...</p>
+          <p className="sr-only" role="status">กำลังตรวจสอบบัญชีของคุณ...</p>
         </main>
         {showBrandSplash && <div className="mickey-splash" aria-hidden="true"><strong>FADE</strong></div>}
-        <footer>FADE BARBER STUDIO ยฉ 2026</footer>
+        <footer>FADE BARBER STUDIO © 2026</footer>
       </div>
     )
   }
@@ -1887,18 +1887,18 @@ const renderStaffScheduleCell = (barber, hour) => {
         {user && !isOwner && customer && ['/booking', '/booking-history', '/account'].includes(route) && (
           <WorkspaceHeading
             className="customer-workspace-heading"
-            eyebrow="POOM BARBER STUDIO ยท CUSTOMER PORTAL"
-            title={route === '/booking' ? tr('เธเธญเธเธเธดเธง', 'Book an Appointment') : route === '/booking-history' ? tr('เธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเธเธญเธ', 'Booking History') : tr('เนเธเธฃเนเธเธฅเนเธเธญเธเธเธฑเธ', 'MY PROFILE')}
-            description={`${tr('เธขเธดเธเธ”เธตเธ•เนเธญเธเธฃเธฑเธ', 'Welcome')}, ${customer.full_name || user.email}`}
+            eyebrow="POOM BARBER STUDIO · CUSTOMER PORTAL"
+            title={route === '/booking' ? tr('จองคิว', 'Book an Appointment') : route === '/booking-history' ? tr('ประวัติการจอง', 'Booking History') : tr('โปรไฟล์ของฉัน', 'MY PROFILE')}
+            description={`${tr('ยินดีต้อนรับ', 'Welcome')}, ${customer.full_name || user.email}`}
             language={language}
           />
         )}
         {route === '/reset-password' && recoveryReady && (
           <section className="auth-card">
             <span className="gold-text">POOM MEMBER</span>
-            <h2>{tr('เธ•เธฑเนเธเธฃเธซเธฑเธชเธเนเธฒเธเนเธซเธกเน', 'Reset Password')}</h2>
+            <h2>{tr('ตั้งรหัสผ่านใหม่', 'Reset Password')}</h2>
 <p className="auth-description">
-  {tr('เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธฃเธซเธฑเธชเธเนเธฒเธเนเธซเธกเนเธเธญเธเธเธธเธ“', 'Please enter your new password.')}
+  {tr('กรุณากรอกรหัสผ่านใหม่ของคุณ', 'Please enter your new password.')}
 </p>
 
             <form
@@ -1907,7 +1907,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 handleUpdatePassword()
               }}
             >
-              <label>{tr('เธฃเธซเธฑเธชเธเนเธฒเธเนเธซเธกเน', 'New Password')}</label>
+              <label>{tr('รหัสผ่านใหม่', 'New Password')}</label>
               <input
                 type="password"
                 value={newPassword}
@@ -1917,7 +1917,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 required
               />
 
-              <label>{tr('เธขเธทเธเธขเธฑเธเธฃเธซเธฑเธชเธเนเธฒเธเนเธซเธกเน', 'Confirm New Password')}</label>
+              <label>{tr('ยืนยันรหัสผ่านใหม่', 'Confirm New Password')}</label>
               <input
                 type="password"
                 value={confirmPassword}
@@ -1931,8 +1931,8 @@ const renderStaffScheduleCell = (barber, hour) => {
 
               <button type="submit" disabled={loading}>
               {loading
-  ? tr('เธเธณเธฅเธฑเธเธเธฑเธเธ—เธถเธ...', 'Saving...')
-  : tr('เธเธฑเธเธ—เธถเธเธฃเธซเธฑเธชเธเนเธฒเธเนเธซเธกเน', 'Save New Password')}
+  ? tr('กำลังบันทึก...', 'Saving...')
+  : tr('บันทึกรหัสผ่านใหม่', 'Save New Password')}
               </button>
             </form>
           </section>
@@ -1943,9 +1943,9 @@ const renderStaffScheduleCell = (barber, hour) => {
             <GlassRefractionBackdrop />
             <section className="auth-card signin-card">
             <span className="fade-member-label">FADE MEMBER</span>
-            <h2>{tr('เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ', 'Welcome Back')}</h2>
+            <h2>{tr('เข้าสู่ระบบ', 'Welcome Back')}</h2>
             <p className="auth-description">
-              {tr('เน€เธฅเธทเธญเธเธเธฑเธเธเธตเน€เธเธทเนเธญเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ FADE', 'Choose an account to continue to FADE.')}
+              {tr('เลือกบัญชีเพื่อเข้าสู่ระบบ FADE', 'Choose an account to continue to FADE.')}
             </p>
 
             <div className="social-auth-actions">
@@ -1956,7 +1956,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 disabled={loading}
               >
                 <span className="social-auth-icon google-auth-icon" aria-hidden="true">G</span>
-                <span>{loading ? tr('เธเธณเธฅเธฑเธเน€เธเธทเนเธญเธกเธ•เนเธญ...', 'Connecting...') : tr('เธ”เธณเน€เธเธดเธเธเธฒเธฃเธ•เนเธญเธ”เนเธงเธข Google', 'Continue with Google')}</span>
+                <span>{loading ? tr('กำลังเชื่อมต่อ...', 'Connecting...') : tr('ดำเนินการต่อด้วย Google', 'Continue with Google')}</span>
               </button>
             </div>
 
@@ -1983,11 +1983,11 @@ const renderStaffScheduleCell = (barber, hour) => {
             tr={tr}
           />
           <WorkspaceHeading
-            eyebrow={`FADE BARBER STUDIO ยท ${isOwner ? 'OWNER CONSOLE' : isManager ? 'MANAGER WORKSPACE' : 'BARBER WORKSPACE'}`}
-            title={isOwner ? tr('เธฃเธฐเธเธเธเธฑเธ”เธเธฒเธฃเธฃเนเธฒเธ', 'Management Dashboard') : isManager ? tr('เธเธทเนเธเธ—เธตเนเธ—เธณเธเธฒเธเธเธนเนเธเธฑเธ”เธเธฒเธฃ', 'Manager Workspace') : tr('เธเธทเนเธเธ—เธตเนเธ—เธณเธเธฒเธเธเนเธฒเธ', 'Barber Workspace')}
-            description={`${tr('เธขเธดเธเธ”เธตเธ•เนเธญเธเธฃเธฑเธ', 'Welcome')}, ${staffProfile?.full_name || user.email}`}
+            eyebrow={`FADE BARBER STUDIO · ${isOwner ? 'OWNER CONSOLE' : isManager ? 'MANAGER WORKSPACE' : 'BARBER WORKSPACE'}`}
+            title={isOwner ? tr('ระบบจัดการร้าน', 'Management Dashboard') : isManager ? tr('พื้นที่ทำงานผู้จัดการ', 'Manager Workspace') : tr('พื้นที่ทำงานช่าง', 'Barber Workspace')}
+            description={`${tr('ยินดีต้อนรับ', 'Welcome')}, ${staffProfile?.full_name || user.email}`}
             language={language}
-            onlineLabel={tr('เธฃเธฐเธเธเธเธฃเนเธญเธกเนเธเนเธเธฒเธ', 'SYSTEM ONLINE')}
+            onlineLabel={tr('ระบบพร้อมใช้งาน', 'SYSTEM ONLINE')}
           />
           </>
         )}
@@ -1997,8 +1997,8 @@ const renderStaffScheduleCell = (barber, hour) => {
             {isManager && !canViewSchedule && (
               <section className="auth-card">
                 <span className="gold-text">MANAGER ACCESS</span>
-                <h2>{tr('เธขเธฑเธเนเธกเนเธกเธตเธชเธดเธ—เธเธดเนเน€เธเนเธฒเธ–เธถเธเธ•เธฒเธฃเธฒเธเธ—เธตเธก', 'Schedule access is not enabled')}</h2>
-                <p>{tr('เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ Owner เน€เธเธทเนเธญเธเธณเธซเธเธ”เธชเธดเธ—เธเธดเนเธเธฒเธฃเนเธเนเธเธฒเธเนเธซเนเธเธฑเธเธเธตเธเธนเนเธเธฑเธ”เธเธฒเธฃ', 'Contact the Owner to configure permissions for this Manager account.')}</p>
+                <h2>{tr('ยังไม่มีสิทธิ์เข้าถึงตารางทีม', 'Schedule access is not enabled')}</h2>
+                <p>{tr('กรุณาติดต่อ Owner เพื่อกำหนดสิทธิ์การใช้งานให้บัญชีผู้จัดการ', 'Contact the Owner to configure permissions for this Manager account.')}</p>
               </section>
             )}
             {activeStaffPage === 'schedule' && canViewSchedule && (
@@ -2007,18 +2007,18 @@ const renderStaffScheduleCell = (barber, hour) => {
               <span className="gold-text">SHOP & BARBER DAILY SCHEDULE</span>
               <div className="staff-schedule-heading">
                 <div>
-                  <h2>{tr('เธ•เธฒเธฃเธฒเธเธเธดเธงเธเนเธฒเธเนเธฅเธฐเธเธดเธงเธฃเนเธฒเธ', 'Shop & Barber Schedule')}</h2>
-                  <p>{isManager ? tr('ดูคิวทีม ช่วยรับช่วงงาน รับเงิน และปิดจ๊อบตามสิทธิ์ที่ได้รับ', 'Manage team bookings and help with handoffs, payment collection and job closure.') : isBarber ? tr('แสดงคิวของทีม คุณสามารถรับช่วงคิวที่ยังไม่มีผู้รับผิดชอบได้', 'Showing team bookings. You can take an unclaimed booking when you can help.') : tr('เธกเธญเธเน€เธซเนเธเธเนเธฒเธเธ—เธธเธเธเธเนเธเธซเธเนเธฒเน€เธ”เธตเธขเธง: เนเธ–เธงเน€เธงเธฅเธฒเนเธฅเธฐเธเธญเธฅเธฑเธกเธเนเธเนเธฒเธ เธเธฅเธดเธเธเธดเธงเน€เธเธทเนเธญเธเธฑเธ”เธเธฒเธฃ เธซเธฃเธทเธญเธเธ” + เน€เธเธทเนเธญเน€เธฅเธทเธญเธเธเธฒเธฃเธ”เธณเน€เธเธดเธเธเธฒเธฃ', 'All barbers in one view: time rows and barber columns. Select a booking to manage it, or press + to choose an action.')}</p>
+                  <h2>{tr('ตารางคิวช่างและคิวร้าน', 'Shop & Barber Schedule')}</h2>
+                  <p>{isManager ? tr('ดูคิวทีม ช่วยรับช่วงงาน รับเงิน และปิดจ๊อบตามสิทธิ์ที่ได้รับ', 'Manage team bookings and help with handoffs, payment collection and job closure.') : isBarber ? tr('แสดงคิวของทีม คุณสามารถรับช่วงคิวที่ยังไม่มีผู้รับผิดชอบได้', 'Showing team bookings. You can take an unclaimed booking when you can help.') : tr('มองเห็นช่างทุกคนในหน้าเดียว: แถวเวลาและคอลัมน์ช่าง คลิกคิวเพื่อจัดการ หรือกด + เพื่อเลือกการดำเนินการ', 'All barbers in one view: time rows and barber columns. Select a booking to manage it, or press + to choose an action.')}</p>
                 </div>
-                <label className="staff-date-picker-field">{tr('เธงเธฑเธเธ—เธตเน', 'Date')}
-                  <CalendarDatePicker value={scheduleDate} onChange={setScheduleDate} language={language} label={tr('เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเธ•เธฒเธฃเธฒเธเธเธดเธง', 'Choose schedule date')} />
+                <label className="staff-date-picker-field">{tr('วันที่', 'Date')}
+                  <CalendarDatePicker value={scheduleDate} onChange={setScheduleDate} language={language} label={tr('เลือกวันที่ตารางคิว', 'Choose schedule date')} />
                 </label>
               </div>
               <div className="customer-schedule-scroll">
                 <table className="staff-schedule-table schedule-time-grid">
                   <thead>
                     <tr>
-                      <th>{tr('เน€เธงเธฅเธฒ', 'Time')}</th>
+                      <th>{tr('เวลา', 'Time')}</th>
                       {barbers.map((barber) => <th key={barber.id}><div className="customer-barber-heading">{barber.avatar_url ? <img src={barber.avatar_url} alt="" loading="lazy" /> : <span className="customer-barber-avatar-fallback">{(barber.full_name || 'B').trim().charAt(0).toUpperCase()}</span>}<span>{barber.full_name}</span></div></th>)}
                     </tr>
                   </thead>
@@ -2031,13 +2031,13 @@ const renderStaffScheduleCell = (barber, hour) => {
                         ))}
                       </tr>
                     ))}
-                    {!barbers.length && <tr><td colSpan={1}>{tr('เนเธกเนเธเธเธฃเธฒเธขเธเธทเนเธญเธเนเธฒเธ', 'No barbers found.')}</td></tr>}
+                    {!barbers.length && <tr><td colSpan={1}>{tr('ไม่พบรายชื่อช่าง', 'No barbers found.')}</td></tr>}
                   </tbody>
                 </table>
               </div>
               <div className="schedule-refresh-footer">
                 <button type="button" className="schedule-refresh-button" onClick={() => { loadOwnerBookings(); loadStaffAvailability() }} disabled={loading}>
-                  {loading ? tr('เธเธณเธฅเธฑเธเนเธซเธฅเธ”...','Loading...') : tr('เธฃเธตเน€เธเธฃเธเธ•เธฒเธฃเธฒเธ','Refresh Schedule')}
+                  {loading ? tr('กำลังโหลด...','Loading...') : tr('รีเฟรชตาราง','Refresh Schedule')}
                 </button>
               </div>
 
@@ -2053,13 +2053,13 @@ const renderStaffScheduleCell = (barber, hour) => {
             )}
 
             {isOwner && activeStaffPage === 'payment-providers' && (
-              <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('เธเธณเธฅเธฑเธเนเธซเธฅเธ”เธเธนเนเนเธซเนเธเธฃเธดเธเธฒเธฃเธเธณเธฃเธฐเน€เธเธดเธ...', 'Loading payment providers...')}</div>}>
+              <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('กำลังโหลดผู้ให้บริการชำระเงิน...', 'Loading payment providers...')}</div>}>
                 <PaymentProvidersPage tr={tr} supabase={supabase} />
               </Suspense>
             )}
 
             {isOwner && activeStaffPage === 'products' && (
-              <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('เธเธณเธฅเธฑเธเนเธซเธฅเธ”เธซเธเนเธฒเธชเธดเธเธเนเธฒ...', 'Loading products...')}</div>}>
+              <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('กำลังโหลดหน้าสินค้า...', 'Loading products...')}</div>}>
                 <ProductsPage tr={tr} />
               </Suspense>
             )}
@@ -2092,7 +2092,7 @@ const renderStaffScheduleCell = (barber, hour) => {
 
               <input
                 type="search"
-                placeholder={tr('เธเนเธเธซเธฒเธเธทเนเธญเธซเธฃเธทเธญเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน...', 'Search name or phone number...')}
+                placeholder={tr('ค้นหาชื่อหรือเบอร์โทรศัพท์...', 'Search name or phone number...')}
                 value={customerSearch}
                 onChange={(event) =>
                   setCustomerSearch(event.target.value)
@@ -2103,10 +2103,10 @@ const renderStaffScheduleCell = (barber, hour) => {
                 <table className="owner-booking-table">
                   <thead>
                     <tr>
-    <th>{tr('เธเธทเนเธญเธฅเธนเธเธเนเธฒ', 'Customer Name')}</th>
-    <th>{tr('เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน', 'Phone Number')}</th>
-    <th>{tr('เธญเธตเน€เธกเธฅ', 'Email')}</th>
-    <th>{tr('เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”', 'Details')}</th>
+    <th>{tr('ชื่อลูกค้า', 'Customer Name')}</th>
+    <th>{tr('เบอร์โทรศัพท์', 'Phone Number')}</th>
+    <th>{tr('อีเมล', 'Email')}</th>
+    <th>{tr('รายละเอียด', 'Details')}</th>
   </tr>
 </thead>
 
@@ -2131,7 +2131,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                               className="refresh-button user-management-view-button"
                               onClick={() => setSelectedCustomer(item)}
                             >
-                              {tr('เธ”เธนเธเนเธญเธกเธนเธฅ', 'View Details')}
+                              {tr('ดูข้อมูล', 'View Details')}
                             </button>
                           </td>
                         </tr>
@@ -2142,23 +2142,23 @@ const renderStaffScheduleCell = (barber, hour) => {
 
               {ownerCustomers.length === 0 && (
                 <p className="booking-note">
-                  {tr('เธขเธฑเธเนเธกเนเธเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'No customer information found.')}
+                  {tr('ยังไม่พบข้อมูลลูกค้า', 'No customer information found.')}
                 </p>
               )}
 
               <section className="customer-profile-section owner-barber-accounts" aria-labelledby="owner-barber-accounts-title">
                 <div className="customer-profile-section-title">
-                  <span id="owner-barber-accounts-title">{tr('เธเธฑเธเธเธตเธเนเธฒเธเธ•เธฑเธ”เธเธก', 'BARBER ACCOUNTS')}</span>
-                  <small>{tr('เธเธฑเธเธเธตเธ—เธตเนเน€เธเธฅเธตเนเธขเธ Role เน€เธเนเธ Barber เธเธฐเนเธชเธ”เธเนเธขเธเนเธเธ•เธฒเธฃเธฒเธเธเธตเน', 'Accounts assigned the Barber role are listed separately here.')}</small>
+                  <span id="owner-barber-accounts-title">{tr('บัญชีช่างตัดผม', 'BARBER ACCOUNTS')}</span>
+                  <small>{tr('บัญชีที่เปลี่ยน Role เป็น Barber จะแสดงแยกในตารางนี้', 'Accounts assigned the Barber role are listed separately here.')}</small>
                 </div>
-                <p>{tr('เธเธฑเธเธเธตเธเนเธฒเธเธ—เธฑเนเธเธซเธกเธ”', 'Total Barber Accounts')} {ownerCustomers.filter(item => item.role === 'barber').length} {tr('เธเธฑเธเธเธต', 'accounts')}</p>
+                <p>{tr('บัญชีช่างทั้งหมด', 'Total Barber Accounts')} {ownerCustomers.filter(item => item.role === 'barber').length} {tr('บัญชี', 'accounts')}</p>
                 <div className="owner-table-wrap">
                   <table className="owner-booking-table">
                     <thead><tr>
-                      <th>{tr('เธเธทเนเธญเธเนเธฒเธ', 'Barber Name')}</th>
-                      <th>{tr('เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน', 'Phone Number')}</th>
-                      <th>{tr('เธญเธตเน€เธกเธฅ', 'Email')}</th>
-                      <th>{tr('เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”', 'Details')}</th>
+                      <th>{tr('ชื่อช่าง', 'Barber Name')}</th>
+                      <th>{tr('เบอร์โทรศัพท์', 'Phone Number')}</th>
+                      <th>{tr('อีเมล', 'Email')}</th>
+                      <th>{tr('รายละเอียด', 'Details')}</th>
                     </tr></thead>
                     <tbody>
                       {ownerCustomers.filter(item => item.role === 'barber').filter(item => {
@@ -2168,26 +2168,26 @@ const renderStaffScheduleCell = (barber, hour) => {
                         <td>{item.full_name || '-'}</td>
                         <td>{item.phone || '-'}</td>
                         <td>{item.email || '-'}</td>
-                        <td><button type="button" className="refresh-button user-management-view-button" onClick={() => setSelectedCustomer(item)}>{tr('เธ”เธนเธเนเธญเธกเธนเธฅ', 'View Details')}</button></td>
+                        <td><button type="button" className="refresh-button user-management-view-button" onClick={() => setSelectedCustomer(item)}>{tr('ดูข้อมูล', 'View Details')}</button></td>
                       </tr>)}
-                      {!ownerCustomers.some(item => item.role === 'barber') && <tr><td colSpan={4}>{tr('เธขเธฑเธเนเธกเนเธกเธตเธเธฑเธเธเธตเธ—เธตเนเธเธณเธซเธเธ” Role เน€เธเนเธ Barber', 'No accounts have the Barber role yet.')}</td></tr>}
+                      {!ownerCustomers.some(item => item.role === 'barber') && <tr><td colSpan={4}>{tr('ยังไม่มีบัญชีที่กำหนด Role เป็น Barber', 'No accounts have the Barber role yet.')}</td></tr>}
                     </tbody>
                   </table>
                 </div>
               </section>
               <section className="customer-profile-section owner-barber-accounts" aria-labelledby="owner-manager-accounts-title">
                 <div className="customer-profile-section-title">
-                  <span id="owner-manager-accounts-title">{tr('เธเธฑเธเธเธตเธเธนเนเธเธฑเธ”เธเธฒเธฃ', 'MANAGER ACCOUNTS')}</span>
-                  <small>{tr('เธเธณเธซเธเธ”เธชเธดเธ—เธเธดเนเธเธฒเธฃเน€เธเนเธฒเธ–เธถเธเนเธซเนเธเธนเนเธเธฑเธ”เธเธฒเธฃเนเธ•เนเธฅเธฐเธเธ', 'Configure access permissions for each Manager.')}</small>
+                  <span id="owner-manager-accounts-title">{tr('บัญชีผู้จัดการ', 'MANAGER ACCOUNTS')}</span>
+                  <small>{tr('กำหนดสิทธิ์การเข้าถึงให้ผู้จัดการแต่ละคน', 'Configure access permissions for each Manager.')}</small>
                 </div>
-                <p>{tr('เธเธนเนเธเธฑเธ”เธเธฒเธฃเธ—เธตเนเนเธเนเธเธฒเธ', 'Active Managers')} {ownerCustomers.filter(item => item.role === 'manager').length} {tr('เธเธฑเธเธเธต', 'accounts')}</p>
+                <p>{tr('ผู้จัดการที่ใช้งาน', 'Active Managers')} {ownerCustomers.filter(item => item.role === 'manager').length} {tr('บัญชี', 'accounts')}</p>
                 <div className="owner-table-wrap">
                   <table className="owner-booking-table">
                     <thead><tr>
-                      <th>{tr('เธเธทเนเธญเธเธนเนเธเธฑเธ”เธเธฒเธฃ', 'Manager Name')}</th>
-                      <th>{tr('เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน', 'Phone Number')}</th>
-                      <th>{tr('เธชเธดเธ—เธเธดเนเธ—เธตเนเนเธ”เนเธฃเธฑเธ', 'Granted Access')}</th>
-                      <th>{tr('เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”', 'Details')}</th>
+                      <th>{tr('ชื่อผู้จัดการ', 'Manager Name')}</th>
+                      <th>{tr('เบอร์โทรศัพท์', 'Phone Number')}</th>
+                      <th>{tr('สิทธิ์ที่ได้รับ', 'Granted Access')}</th>
+                      <th>{tr('รายละเอียด', 'Details')}</th>
                     </tr></thead>
                     <tbody>
                       {ownerCustomers.filter(item => item.role === 'manager').filter(item => {
@@ -2196,10 +2196,10 @@ const renderStaffScheduleCell = (barber, hour) => {
                       }).map(item => <tr key={item.id}>
                         <td>{item.full_name || '-'}</td>
                         <td>{item.phone || '-'}</td>
-                        <td>{(item.managerPermissions || []).includes('schedule.manage') ? tr('เธ”เธนเนเธฅเธฐเธเธฑเธ”เธเธฒเธฃเธ•เธฒเธฃเธฒเธเธ—เธตเธก', 'View & manage schedule') : (item.managerPermissions || []).includes('schedule.view') ? tr('เธ”เธนเธ•เธฒเธฃเธฒเธเธ—เธตเธก', 'View schedule') : tr('เธขเธฑเธเนเธกเนเธกเธตเธชเธดเธ—เธเธดเน', 'No access')}</td>
-                        <td><button type="button" className="refresh-button user-management-view-button" onClick={() => setSelectedCustomer(item)}>{tr('เธเธฑเธ”เธเธฒเธฃเธชเธดเธ—เธเธดเน', 'Manage Access')}</button></td>
+                        <td>{(item.managerPermissions || []).includes('schedule.manage') ? tr('ดูและจัดการตารางทีม', 'View & manage schedule') : (item.managerPermissions || []).includes('schedule.view') ? tr('ดูตารางทีม', 'View schedule') : tr('ยังไม่มีสิทธิ์', 'No access')}</td>
+                        <td><button type="button" className="refresh-button user-management-view-button" onClick={() => setSelectedCustomer(item)}>{tr('จัดการสิทธิ์', 'Manage Access')}</button></td>
                       </tr>)}
-                      {!ownerCustomers.some(item => item.role === 'manager') && <tr><td colSpan={4}>{tr('เธขเธฑเธเนเธกเนเธกเธตเธเธฑเธเธเธตเธเธนเนเธเธฑเธ”เธเธฒเธฃ', 'No Manager accounts yet.')}</td></tr>}
+                      {!ownerCustomers.some(item => item.role === 'manager') && <tr><td colSpan={4}>{tr('ยังไม่มีบัญชีผู้จัดการ', 'No Manager accounts yet.')}</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -2226,34 +2226,34 @@ const renderStaffScheduleCell = (barber, hour) => {
                     {String(editingCustomerId) === String(selectedCustomer.id) ? (
                       <>
                         <div className="customer-profile-modal-heading">
-                          <span className="gold-text">CUSTOMER PROFILE ยท EDIT</span>
-                          <h3 id="customer-profile-title">{tr('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'Edit Customer Details')}</h3>
-                          <p>{tr('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃ เนเธฅเนเธงเธเธ”เธเธฑเธเธ—เธถเธเน€เธเธทเนเธญเธญเธฑเธเน€เธ”เธ•เธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'Update the customer information and save your changes.')}</p>
+                          <span className="gold-text">CUSTOMER PROFILE · EDIT</span>
+                          <h3 id="customer-profile-title">{tr('แก้ไขข้อมูลลูกค้า', 'Edit Customer Details')}</h3>
+                          <p>{tr('แก้ไขข้อมูลที่ต้องการ แล้วกดบันทึกเพื่ออัปเดตข้อมูลลูกค้า', 'Update the customer information and save your changes.')}</p>
                         </div>
                         {renderCustomerEditForm(selectedCustomer.id)}
                       </>
                     ) : (
                       <>
                         <div className="customer-profile-modal-heading">
-                          <span className="gold-text">MICKEY BARBERSHOP ยท CUSTOMER PROFILE</span>
-                          <h3 id="customer-profile-title">{tr('เนเธเธฃเนเธเธฅเนเธฅเธนเธเธเนเธฒ', 'Customer Profile')}</h3>
-                          <p>{tr('เธ เธฒเธเธฃเธงเธกเธเนเธญเธกเธนเธฅ เธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเนเธเนเธเธฃเธดเธเธฒเธฃ เนเธฅเธฐเธขเธญเธ”เนเธเนเธเนเธฒเธขเธเธญเธเธฅเธนเธเธเนเธฒ', 'A complete overview of customer details, visits and spending.')}</p>
+                          <span className="gold-text">MICKEY BARBERSHOP · CUSTOMER PROFILE</span>
+                          <h3 id="customer-profile-title">{tr('โปรไฟล์ลูกค้า', 'Customer Profile')}</h3>
+                          <p>{tr('ภาพรวมข้อมูล ประวัติการใช้บริการ และยอดใช้จ่ายของลูกค้า', 'A complete overview of customer details, visits and spending.')}</p>
                         </div>
                         <div className="customer-profile-identity">
                           <div className="customer-profile-avatar">{(selectedCustomer.full_name || 'M').trim().charAt(0).toUpperCase()}</div>
-                          <div><strong>{selectedCustomer.full_name || '-'}</strong><span>{tr('เธชเธกเธฒเธเธดเธ MICKEY BARBERSHOP', 'MICKEY BARBERSHOP CUSTOMER')}</span><small>{selectedCustomer.phone || '-'}</small></div>
-                          {selectedCustomerCompleted.length >= 5 && <b className="customer-profile-loyalty">{tr('เธฅเธนเธเธเนเธฒเธเธฃเธฐเธเธณ', 'FREQUENT')}</b>}
+                          <div><strong>{selectedCustomer.full_name || '-'}</strong><span>{tr('สมาชิก MICKEY BARBERSHOP', 'MICKEY BARBERSHOP CUSTOMER')}</span><small>{selectedCustomer.phone || '-'}</small></div>
+                          {selectedCustomerCompleted.length >= 5 && <b className="customer-profile-loyalty">{tr('ลูกค้าประจำ', 'FREQUENT')}</b>}
                         </div>
                         <div className="customer-profile-stats">
-                          <div><span>{tr('เนเธเนเธเธฃเธดเธเธฒเธฃเนเธฅเนเธง', 'TOTAL VISITS')}</span><strong>{selectedCustomerCompleted.length}</strong><small>{tr('เธเธฃเธฑเนเธ', 'visits')}</small></div>
-                          <div><span>{tr('เธขเธญเธ”เนเธเนเธเนเธฒเธขเธชเธฐเธชเธก', 'TOTAL SPENT')}</span><strong>{money(selectedCustomerSpend)}</strong><small>{tr('เน€เธเธเธฒเธฐเธเธฃเธดเธเธฒเธฃเธ—เธตเนเธเธณเธฃเธฐเน€เธเธดเธเนเธฅเนเธง', 'Paid completed services only')}</small></div>
-                          <div><span>{tr('เนเธเนเธเธฃเธดเธเธฒเธฃเธฅเนเธฒเธชเธธเธ”', 'LAST VISIT')}</span><strong>{selectedCustomerLastVisit ? formatDateTime(selectedCustomerLastVisit.starts_at, language) : '-'}</strong><small>{tr('เธงเธฑเธเธ—เธตเนเธกเธฒเนเธเนเธเธฃเธดเธเธฒเธฃ', 'Most recent completed visit')}</small></div>
+                          <div><span>{tr('ใช้บริการแล้ว', 'TOTAL VISITS')}</span><strong>{selectedCustomerCompleted.length}</strong><small>{tr('ครั้ง', 'visits')}</small></div>
+                          <div><span>{tr('ยอดใช้จ่ายสะสม', 'TOTAL SPENT')}</span><strong>{money(selectedCustomerSpend)}</strong><small>{tr('เฉพาะบริการที่ชำระเงินแล้ว', 'Paid completed services only')}</small></div>
+                          <div><span>{tr('ใช้บริการล่าสุด', 'LAST VISIT')}</span><strong>{selectedCustomerLastVisit ? formatDateTime(selectedCustomerLastVisit.starts_at, language) : '-'}</strong><small>{tr('วันที่มาใช้บริการ', 'Most recent completed visit')}</small></div>
                         </div>
                         <div className="customer-profile-section">
-                          <div className="customer-profile-section-title"><span>{tr('เธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'CUSTOMER INFORMATION')}</span><small>{tr('เธเนเธญเธกเธนเธฅเธ•เธดเธ”เธ•เนเธญเนเธฅเธฐเธเธฑเธเธ—เธถเธเธชเนเธงเธเธ•เธฑเธง', 'Contact details and personal notes')}</small></div>
+                          <div className="customer-profile-section-title"><span>{tr('ข้อมูลลูกค้า', 'CUSTOMER INFORMATION')}</span><small>{tr('ข้อมูลติดต่อและบันทึกส่วนตัว', 'Contact details and personal notes')}</small></div>
                           <div className="customer-profile-fields">
                             <div className="customer-profile-field customer-profile-role-field">
-                              <span>{tr('เธชเธดเธ—เธเธดเนเธเธฑเธเธเธต (ROLE)', 'ACCOUNT ROLE')}</span>
+                              <span>{tr('สิทธิ์บัญชี (ROLE)', 'ACCOUNT ROLE')}</span>
                               <strong className={`customer-role-badge role-${selectedCustomer.role || 'customer'}`}>{({ customer: 'CUSTOMER', barber: 'BARBER', manager: 'MANAGER', owner: 'OWNER' })[selectedCustomer.role || 'customer']}</strong>
                               {isOwner && selectedCustomer.auth_user_id ? (
                                 <div className="customer-role-controls">
@@ -2274,16 +2274,16 @@ const renderStaffScheduleCell = (barber, hour) => {
                                       const originalRole = ownerCustomers.find(item => String(item.id) === String(selectedCustomer.id))?.role || 'customer'
                                       handleCustomerRoleChange({ ...selectedCustomer, role: originalRole }, selectedCustomer.role || 'customer')
                                     }}
-                                  >{customerEditSaving ? tr('เธเธณเธฅเธฑเธเธเธฑเธเธ—เธถเธ...', 'Saving...') : tr('เธเธฑเธเธ—เธถเธ Role', 'Save Role')}</button>
+                                  >{customerEditSaving ? tr('กำลังบันทึก...', 'Saving...') : tr('บันทึก Role', 'Save Role')}</button>
                                 </div>
                               ) : (
-                                <small>{selectedCustomer.auth_user_id ? tr('เน€เธเธฅเธตเนเธขเธเนเธ”เนเนเธ”เธข Owner เน€เธ—เนเธฒเธเธฑเนเธ', 'Only the Owner can change roles') : tr('เธเธฑเธเธเธตเธเธตเนเธขเธฑเธเนเธกเนเนเธ”เนเน€เธเธทเนเธญเธกเธเธฑเธเธเธฑเธเธเธตเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ', 'This customer is not linked to a login account')}</small>
+                                <small>{selectedCustomer.auth_user_id ? tr('เปลี่ยนได้โดย Owner เท่านั้น', 'Only the Owner can change roles') : tr('บัญชีนี้ยังไม่ได้เชื่อมกับบัญชีเข้าสู่ระบบ', 'This customer is not linked to a login account')}</small>
                               )}
                               {selectedCustomer.role === 'manager' && selectedCustomer.auth_user_id && ownerCustomers.some(item => String(item.id) === String(selectedCustomer.id) && item.role === 'manager') && (
                                 <div className="manager-permission-panel">
                                   <div className="customer-profile-section-title">
-                                    <span>{tr('เธชเธดเธ—เธเธดเนเธเธนเนเธเธฑเธ”เธเธฒเธฃ', 'MANAGER PERMISSIONS')}</span>
-                                    <small>{tr('Owner เน€เธเนเธเธเธนเนเธเธณเธซเธเธ”เธชเธดเธ—เธเธดเนเธเธฒเธฃเน€เธเนเธฒเธ–เธถเธ', 'Permissions are controlled by the Owner')}</small>
+                                    <span>{tr('สิทธิ์ผู้จัดการ', 'MANAGER PERMISSIONS')}</span>
+                                    <small>{tr('Owner เป็นผู้กำหนดสิทธิ์การเข้าถึง', 'Permissions are controlled by the Owner')}</small>
                                   </div>
                                   <label className="manager-permission-option">
                                     <input
@@ -2292,7 +2292,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                                       onChange={event => setSelectedCustomer(prev => ({ ...prev, managerPermissions: event.target.checked ? [...new Set([...(prev.managerPermissions || []), 'schedule.view'])] : (prev.managerPermissions || []).filter(key => !['schedule.view', 'schedule.manage'].includes(key)) }))}
                                       disabled={customerEditSaving}
                                     />
-                                    <span><strong>{tr('เธ”เธนเธ•เธฒเธฃเธฒเธเธเธดเธงเธ—เธตเธก', 'View team schedule')}</strong><small>{tr('เธ”เธนเธ•เธฒเธฃเธฒเธเธเธดเธงเธเธญเธเธเนเธฒเธเธ—เธธเธเธเธ เนเธ”เธขเนเธกเนเน€เธซเนเธเธเนเธญเธกเธนเธฅเธเธฒเธฃเธเธณเธฃเธฐเน€เธเธดเธ', 'View all barbersโ€ schedules without payment details.')}</small></span>
+                                    <span><strong>{tr('ดูตารางคิวทีม', 'View team schedule')}</strong><small>{tr('ดูตารางคิวของช่างทุกคน โดยไม่เห็นข้อมูลการชำระเงิน', 'View all barbers’ schedules without payment details.')}</small></span>
                                   </label>
                                   <label className="manager-permission-option">
                                     <input
@@ -2301,37 +2301,37 @@ const renderStaffScheduleCell = (barber, hour) => {
                                       onChange={event => setSelectedCustomer(prev => ({ ...prev, managerPermissions: event.target.checked ? [...new Set([...(prev.managerPermissions || []), 'schedule.manage', 'schedule.view'])] : (prev.managerPermissions || []).filter(key => key !== 'schedule.manage') }))}
                                       disabled={customerEditSaving}
                                     />
-                                    <span><strong>{tr('เธเธฑเธ”เธเธฒเธฃเธ•เธฒเธฃเธฒเธเนเธฅเธฐเธงเธฑเธเธซเธขเธธเธ”เธ—เธตเธก', 'Manage team availability')}</strong><small>{tr('เธ•เธฑเนเธเธงเธฑเธเธซเธขเธธเธ”เธเธฃเธฐเธเธณ เธงเธฑเธเธฅเธฒ เนเธฅเธฐ Block เน€เธงเธฅเธฒเนเธซเนเธเนเธฒเธ', 'Manage weekly days off, leave and blocked time slots.')}</small></span>
+                                    <span><strong>{tr('จัดการตารางและวันหยุดทีม', 'Manage team availability')}</strong><small>{tr('ตั้งวันหยุดประจำ วันลา และ Block เวลาให้ช่าง', 'Manage weekly days off, leave and blocked time slots.')}</small></span>
                                   </label>
                                   <button type="button" className="refresh-button" onClick={() => handleManagerPermissionsSave(selectedCustomer)} disabled={customerEditSaving}>
-                                    {customerEditSaving ? tr('เธเธณเธฅเธฑเธเธเธฑเธเธ—เธถเธ...', 'Saving...') : tr('เธเธฑเธเธ—เธถเธเธชเธดเธ—เธเธดเนเธเธนเนเธเธฑเธ”เธเธฒเธฃ', 'Save Manager Permissions')}
+                                    {customerEditSaving ? tr('กำลังบันทึก...', 'Saving...') : tr('บันทึกสิทธิ์ผู้จัดการ', 'Save Manager Permissions')}
                                   </button>
                                 </div>
                               )}
                             </div>
-                            <div className="customer-profile-field"><span>{tr('เธเธทเนเธญเธฅเธนเธเธเนเธฒ', 'CUSTOMER NAME')}</span><strong>{selectedCustomer.full_name || '-'}</strong></div>
-                            <div className="customer-profile-field"><span>{tr('เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน', 'PHONE NUMBER')}</span><strong>{selectedCustomer.phone || '-'}</strong></div>
-                            <div className="customer-profile-field"><span>{tr('เธญเธตเน€เธกเธฅ', 'EMAIL ADDRESS')}</span><strong>{selectedCustomer.email || '-'}</strong></div>
-                            <div className="customer-profile-field"><span>{tr('เธเธฃเธดเธเธฒเธฃเธ—เธตเนเนเธเนเธเนเธญเธขเธ—เธตเนเธชเธธเธ”', 'MOST USED SERVICE')}</span><strong>{selectedCustomerServices}</strong></div>
-                            <div className="customer-profile-field customer-profile-note"><span>{tr('เธเธฑเธเธ—เธถเธเน€เธเธดเนเธกเน€เธ•เธดเธก / เธเธงเธฒเธกเธ•เนเธญเธเธเธฒเธฃเธเธญเธเธฅเธนเธเธเนเธฒ', 'CUSTOMER NOTES & PREFERENCES')}</span><strong>{selectedCustomer.notes || tr('เธขเธฑเธเนเธกเนเธกเธตเธเธฑเธเธ—เธถเธ', 'No notes yet')}</strong></div>
+                            <div className="customer-profile-field"><span>{tr('ชื่อลูกค้า', 'CUSTOMER NAME')}</span><strong>{selectedCustomer.full_name || '-'}</strong></div>
+                            <div className="customer-profile-field"><span>{tr('เบอร์โทรศัพท์', 'PHONE NUMBER')}</span><strong>{selectedCustomer.phone || '-'}</strong></div>
+                            <div className="customer-profile-field"><span>{tr('อีเมล', 'EMAIL ADDRESS')}</span><strong>{selectedCustomer.email || '-'}</strong></div>
+                            <div className="customer-profile-field"><span>{tr('บริการที่ใช้บ่อ·ี่สุด', 'MOST USED SERVICE')}</span><strong>{selectedCustomerServices}</strong></div>
+                            <div className="customer-profile-field customer-profile-note"><span>{tr('บันทึกเพิ่มเติม / ความต้องการของลูกค้า', 'CUSTOMER NOTES & PREFERENCES')}</span><strong>{selectedCustomer.notes || tr('ยังไม่มีบันทึก', 'No notes yet')}</strong></div>
                           </div>
                         </div>
                         <div className="customer-profile-section">
-                          <div className="customer-profile-section-title"><span>{tr('เธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเนเธเนเธเธฃเธดเธเธฒเธฃ', 'BOOKING HISTORY')}</span><small>{tr('เนเธชเธ”เธเธฃเธฒเธขเธเธฒเธฃเธฅเนเธฒเธชเธธเธ” 8 เธฃเธฒเธขเธเธฒเธฃ', 'Latest 8 records')}</small></div>
+                          <div className="customer-profile-section-title"><span>{tr('ประวัติการใช้บริการ', 'BOOKING HISTORY')}</span><small>{tr('แสดงรายการล่าสุด 8 รายการ', 'Latest 8 records')}</small></div>
                           {selectedCustomerBookings.length ? (
                             <div className="customer-profile-history">
                               {selectedCustomerBookings.slice().sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)).slice(0, 8).map((booking) => (
                                 <div className="customer-profile-history-row" key={booking.id}>
-                                  <div><strong>{booking.service_name_snapshot || '-'}</strong><small>{formatDateTime(booking.starts_at, language)} ยท {booking.barber?.full_name || '-'}</small></div>
+                                  <div><strong>{booking.service_name_snapshot || '-'}</strong><small>{formatDateTime(booking.starts_at, language)} · {booking.barber?.full_name || '-'}</small></div>
                                   <div className="customer-profile-history-meta"><strong>{money(booking.price_thb_snapshot)}</strong><span className={`customer-profile-status status-${String(booking.status || '').toLowerCase().replaceAll(' ', '-')}`}>{statusLabel(booking.status, language)}</span></div>
                                 </div>
                               ))}
                             </div>
-                          ) : <p className="customer-profile-empty">{tr('เธขเธฑเธเนเธกเนเธกเธตเธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเธเธญเธ', 'No booking history yet.')}</p>}
+                          ) : <p className="customer-profile-empty">{tr('ยังไม่มีประวัติการจอง', 'No booking history yet.')}</p>}
                         </div>
                         <div className="customer-profile-actions">
-                          <button type="button" className="customer-profile-edit" onClick={() => startCustomerEdit(selectedCustomer)}>{tr('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'Edit Customer Details')}</button>
-                          <button type="button" className="customer-profile-cancel" onClick={() => setSelectedCustomer(null)}>{tr('เธเธดเธ”', 'Close')}</button>
+                          <button type="button" className="customer-profile-edit" onClick={() => startCustomerEdit(selectedCustomer)}>{tr('แก้ไขข้อมูลลูกค้า', 'Edit Customer Details')}</button>
+                          <button type="button" className="customer-profile-cancel" onClick={() => setSelectedCustomer(null)}>{tr('ปิด', 'Close')}</button>
                         </div>
                       </>
                     )}
@@ -2344,20 +2344,20 @@ const renderStaffScheduleCell = (barber, hour) => {
               <section className="barber-admin-page">
                 <div className="barber-admin-hero">
                   <div>
-                    <span className="gold-text">FADE TEAM ยท MANAGEMENT</span>
-                    <h2>{tr('เธเธฑเธ”เธเธฒเธฃเธ—เธตเธกเธเธฒเธ', 'Team Management')}</h2>
-                    <p>{tr('เธเธฑเธ”เธเธฒเธฃเธ•เธฒเธฃเธฒเธเธ—เธณเธเธฒเธ เธงเธฑเธเธซเธขเธธเธ” เนเธฅเธฐเธเธงเธฒเธกเธเธฃเนเธญเธกเนเธซเนเธเธฃเธดเธเธฒเธฃเธเธญเธเธ—เธตเธก', 'Manage team schedules, leave and service availability.')}</p>
+                    <span className="gold-text">FADE TEAM · MANAGEMENT</span>
+                    <h2>{tr('จัดการทีมงาน', 'Team Management')}</h2>
+                    <p>{tr('จัดการตารางทำงาน วันหยุด และความพร้อมให้บริการของทีม', 'Manage team schedules, leave and service availability.')}</p>
                   </div>
                   <div className="barber-admin-total">
-                    <span>{tr('เธชเธกเธฒเธเธดเธเธ—เธตเธกเธ—เธตเนเนเธเนเธเธฒเธ', 'ACTIVE TEAM MEMBERS')}</span>
+                    <span>{tr('สมาชิกทีมที่ใช้งาน', 'ACTIVE TEAM MEMBERS')}</span>
                     <strong>{(barbers.length + (isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0)).toString().padStart(2, '0')}</strong>
-                    <small>{tr(`${barbers.length} เธเนเธฒเธ ยท ${isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0} เธเธนเนเธเธฑเธ”เธเธฒเธฃ`, `${barbers.length} Barbers ยท ${isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0} Managers`)}</small>
+                    <small>{tr(`${barbers.length} ช่าง · ${isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0} ผู้จัดการ`, `${barbers.length} Barbers · ${isOwner ? ownerCustomers.filter(item => item.role === 'manager').length : 0} Managers`)}</small>
                   </div>
                 </div>
 
                 <div className="barber-admin-section-head">
-                  <div><span className="gold-text">TEAM AVAILABILITY</span><h3>{tr('เธฃเธฒเธขเธเธทเนเธญเธเนเธฒเธเนเธฅเธฐเธ•เธฒเธฃเธฒเธเธ—เธณเธเธฒเธ', 'Barber Team & Availability')}</h3></div>
-                  <span className="barber-admin-caption">{tr('เธเธฑเธ”เธเธฒเธฃเธงเธฑเธเธซเธขเธธเธ”เธฃเธฒเธขเธเธธเธเธเธฅ', 'INDIVIDUAL AVAILABILITY')}</span>
+                  <div><span className="gold-text">TEAM AVAILABILITY</span><h3>{tr('รายชื่อช่างและตารางทำงาน', 'Barber Team & Availability')}</h3></div>
+                  <span className="barber-admin-caption">{tr('จัดการวันหยุดรายบุคคล', 'INDIVIDUAL AVAILABILITY')}</span>
                 </div>
 
                 {barbers.length ? (
@@ -2369,7 +2369,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                         .sort((a, b) => a - b);
                       const dayNames = language === 'en'
                         ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-                        : ['เธญเธฒ.', 'เธ.', 'เธญ.', 'เธ.', 'เธเธค.', 'เธจ.', 'เธช.'];
+                        : ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
                       const selected = String(selectedDayOffBarberId || barbers[0]?.id) === String(barber.id);
                       return (
                         <button
@@ -2381,77 +2381,77 @@ const renderStaffScheduleCell = (barber, hour) => {
                           <span className="barber-admin-avatar">{(barber.full_name || 'M').trim().charAt(0).toUpperCase()}</span>
                           <span className="barber-admin-card-copy">
                             <strong>{barber.full_name}</strong>
-                            <small>{tr('เธเนเธฒเธเธ•เธฑเธ”เธเธก', 'BARBER')} ยท {String(index + 1).padStart(2, '0')}</small>
+                            <small>{tr('ช่างตัดผม', 'BARBER')} · {String(index + 1).padStart(2, '0')}</small>
                             <span className="barber-admin-days">
-                              {days.length ? days.map(day => dayNames[day]).join(' ยท ') : tr('เนเธกเนเธกเธตเธงเธฑเธเธซเธขเธธเธ”เธเธฃเธฐเธเธณ', 'No recurring day off')}
+                              {days.length ? days.map(day => dayNames[day]).join(' · ') : tr('ไม่มีวันหยุดประจำ', 'No recurring day off')}
                             </span>
                           </span>
-                          <span className="barber-admin-arrow">โ—</span>
+                          <span className="barber-admin-arrow">↗</span>
                         </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="barber-admin-empty"><strong>{tr('เธขเธฑเธเนเธกเนเธกเธตเธเนเธฒเธเนเธเธฃเธฐเธเธ', 'No barbers found')}</strong><span>{tr('เน€เธเธดเนเธกเธเธฑเธเธเธตเธเนเธฒเธเนเธฅเธฐเธเธณเธซเธเธ” role เน€เธเนเธ barber เธเนเธญเธ', 'Add a barber account and assign the barber role first.')}</span></div>
+                  <div className="barber-admin-empty"><strong>{tr('ยังไม่มีช่างในระบบ', 'No barbers found')}</strong><span>{tr('เพิ่มบัญชีช่างและกำหนด role เป็น barber ก่อน', 'Add a barber account and assign the barber role first.')}</span></div>
                 )}
 
                 <section className="barber-dayoff-panel">
                   <div className="barber-dayoff-panel-head">
-                    <div><span className="gold-text">WEEKLY ROUTINE</span><h3>{tr('เธ•เธฑเนเธเธเนเธฒเธงเธฑเธเธซเธขเธธเธ”เธเธฃเธฐเธเธณเธชเธฑเธเธ”เธฒเธซเน', 'Weekly Days Off')}</h3><p>{tr('เน€เธฅเธทเธญเธเธเนเธฒเธเธเธฒเธเธเธฒเธฃเนเธ”เธ”เนเธฒเธเธเธ เนเธฅเนเธงเน€เธเธดเธ”เธซเธฃเธทเธญเธเธดเธ”เธงเธฑเธเธซเธขเธธเธ”เนเธ”เนเธ—เธฑเธเธ—เธต', 'Select a barber above, then toggle their recurring days off.')}</p></div>
+                    <div><span className="gold-text">WEEKLY ROUTINE</span><h3>{tr('ตั้งค่าวันหยุดประจำสัปดาห์', 'Weekly Days Off')}</h3><p>{tr('เลือกช่างจากการ์ดด้านบน แล้วเปิดหรือปิดวันหยุดได้ทันที', 'Select a barber above, then toggle their recurring days off.')}</p></div>
                     <div className="barber-selected-name">{barbers.find(item => String(item.id) === String(selectedDayOffBarberId || barbers[0]?.id))?.full_name || 'โ€”'}</div>
                   </div>
                   <div className="barber-weekday-grid">
                     {[
-                      tr('เธญเธฒเธ—เธดเธ•เธขเน', 'Sunday'), tr('เธเธฑเธเธ—เธฃเน', 'Monday'), tr('เธญเธฑเธเธเธฒเธฃ', 'Tuesday'),
-                      tr('เธเธธเธ', 'Wednesday'), tr('เธเธคเธซเธฑเธชเธเธ”เธต', 'Thursday'), tr('เธจเธธเธเธฃเน', 'Friday'), tr('เน€เธชเธฒเธฃเน', 'Saturday'),
+                      tr('อาทิตย์', 'Sunday'), tr('จันทร์', 'Monday'), tr('อังคาร', 'Tuesday'),
+                      tr('พุธ', 'Wednesday'), tr('พฤหัสบดี', 'Thursday'), tr('ศุกร์', 'Friday'), tr('เสาร์', 'Saturday'),
                     ].map((label, weekday) => {
                       const barberId = selectedDayOffBarberId || barbers[0]?.id || '';
                       const checked = weeklyDaysOff.some(item => String(item.barber_id) === String(barberId) && Number(item.weekday) === weekday);
                       return (
                         <label className={`barber-weekday-option ${checked ? 'is-off' : ''}`} key={weekday}>
                           <input type="checkbox" checked={checked} onChange={event => handleWeeklyDayOffChange(barberId, weekday, event.target.checked)} disabled={loading || !barbers.length} />
-                          <span className="barber-weekday-check">{checked ? 'โ“' : '+'}</span>
+                          <span className="barber-weekday-check">{checked ? '✓' : '+'}</span>
                           <strong>{label}</strong>
-                          <small>{checked ? tr('เธงเธฑเธเธซเธขเธธเธ”', 'DAY OFF') : tr('เธงเธฑเธเธ—เธณเธเธฒเธ', 'WORKING')}</small>
+                          <small>{checked ? tr('วันหยุด', 'DAY OFF') : tr('วันทำงาน', 'WORKING')}</small>
                         </label>
                       );
                     })}
                   </div>
-                  <div className="barber-dayoff-footnote"><span>โฆ</span>{tr('เธงเธฑเธเธซเธขเธธเธ”เธเธฃเธฐเธเธณเธเธฐเนเธชเธ”เธเน€เธเนเธ CLOSED เนเธเธ•เธฒเธฃเธฒเธเธเธญเธเธเธญเธเธฅเธนเธเธเนเธฒเนเธ”เธขเธญเธฑเธ•เนเธเธกเธฑเธ•เธด', 'Recurring days off automatically appear as CLOSED in the customer booking schedule.')}</div>
+                  <div className="barber-dayoff-footnote"><span>✦</span>{tr('วันหยุดประจำจะแสดงเป็น CLOSED ในตารางจองของลูกค้าโดยอัตโนมัติ', 'Recurring days off automatically appear as CLOSED in the customer booking schedule.')}</div>
                 </section>
 
                 <section className="barber-dayoff-panel barber-leave-panel">
                   <div className="barber-dayoff-panel-head">
                     <div>
                       <span className="gold-text">BARBER LEAVE</span>
-                      <h3>{tr('เธเธณเธซเธเธ”เธงเธฑเธเธฅเธฒเธเธญเธเธเนเธฒเธ', 'Barber Leave')}</h3>
-                      <p>{tr('เธเธณเธซเธเธ”เธงเธฑเธเธฅเธฒเน€เธเนเธเธฃเธฒเธขเธงเธฑเธเธซเธฃเธทเธญเธซเธฅเธฒเธขเธงเธฑเธเธ•เนเธญเน€เธเธทเนเธญเธ เธงเธฑเธเธ—เธตเนเธฅเธฒเธเธฐเธเธดเธ”เธฃเธฑเธเธเธญเธเธเธญเธเธเนเธฒเธเธเธเธเธตเนเธ•เธฅเธญเธ”เธ—เธฑเนเธเธงเธฑเธ', 'Set a single day or a date range. The selected barber will be unavailable for the entire leave period.')}</p>
+                      <h3>{tr('กำหนดวันลาของช่าง', 'Barber Leave')}</h3>
+                      <p>{tr('กำหนดวันลาเป็นรายวันหรือหลายวันต่อเนื่อง วันที่ลาจะปิดรับจองของช่างคนนี้ตลอดทั้งวัน', 'Set a single day or a date range. The selected barber will be unavailable for the entire leave period.')}</p>
                     </div>
                     <div className="barber-selected-name">{barbers.find(item => String(item.id) === String(selectedDayOffBarberId || barbers[0]?.id))?.full_name || 'โ€”'}</div>
                   </div>
 
                   <form className="barber-leave-form" onSubmit={handleSaveBarberLeave}>
                     <label>
-                      <span>{tr('เธงเธฑเธเธ—เธตเนเน€เธฃเธดเนเธกเธฅเธฒ', 'START DATE')}</span>
+                      <span>{tr('วันที่เริ่มลา', 'START DATE')}</span>
                       <input type="date" value={leaveStartDate} onChange={event => setLeaveStartDate(event.target.value)} required disabled={loading || !barbers.length} />
                     </label>
                     <label>
-                      <span>{tr('เธงเธฑเธเธ—เธตเนเธชเธดเนเธเธชเธธเธ”', 'END DATE')}</span>
+                      <span>{tr('วันที่สิ้นสุด', 'END DATE')}</span>
                       <input type="date" min={leaveStartDate} value={leaveEndDate} onChange={event => setLeaveEndDate(event.target.value)} required disabled={loading || !barbers.length} />
                     </label>
                     <label className="barber-leave-note">
-                      <span>{tr('เธซเธกเธฒเธขเน€เธซเธ•เธธ (เนเธกเนเธเธฑเธเธเธฑเธ)', 'NOTE (OPTIONAL)')}</span>
-                      <input type="text" maxLength={160} value={leaveNote} onChange={event => setLeaveNote(event.target.value)} placeholder={tr('เน€เธเนเธ เธเธฑเธเธเนเธญเธ, เธเธธเธฃเธฐเธชเนเธงเธเธ•เธฑเธง', 'e.g. Vacation, personal matter')} disabled={loading || !barbers.length} />
+                      <span>{tr('หมายเหตุ (ไม่บังคับ)', 'NOTE (OPTIONAL)')}</span>
+                      <input type="text" maxLength={160} value={leaveNote} onChange={event => setLeaveNote(event.target.value)} placeholder={tr('เช่น พักผ่อน, ธุระส่วนตัว', 'e.g. Vacation, personal matter')} disabled={loading || !barbers.length} />
                     </label>
                     <div className="barber-leave-form-actions">
-                      <button type="submit" disabled={loading || !barbers.length}>{editingLeaveId ? tr('เธเธฑเธเธ—เธถเธเธเธฒเธฃเนเธเนเนเธ', 'SAVE CHANGES') : tr('+ เน€เธเธดเนเธกเธงเธฑเธเธฅเธฒ', '+ ADD LEAVE')}</button>
-                      {editingLeaveId && <button type="button" className="secondary" onClick={resetBarberLeaveForm} disabled={loading}>{tr('เธขเธเน€เธฅเธดเธ', 'CANCEL')}</button>}
+                      <button type="submit" disabled={loading || !barbers.length}>{editingLeaveId ? tr('บันทึกการแก้ไข', 'SAVE CHANGES') : tr('+ เพิ่มวันลา', '+ ADD LEAVE')}</button>
+                      {editingLeaveId && <button type="button" className="secondary" onClick={resetBarberLeaveForm} disabled={loading}>{tr('ยกเลิก', 'CANCEL')}</button>}
                     </div>
                   </form>
 
                   <div className="barber-leave-list">
                     <div className="barber-leave-list-heading">
-                      <strong>{tr('เธฃเธฒเธขเธเธฒเธฃเธงเธฑเธเธฅเธฒ', 'LEAVE RECORDS')}</strong>
+                      <strong>{tr('รายการวันลา', 'LEAVE RECORDS')}</strong>
                       <span>{barberLeaves.filter(item => String(item.barber_id) === String(selectedDayOffBarberId || barbers[0]?.id)).length.toString().padStart(2, '0')}</span>
                     </div>
                     {barberLeaves.filter(item => String(item.barber_id) === String(selectedDayOffBarberId || barbers[0]?.id)).length ? (
@@ -2466,47 +2466,47 @@ const renderStaffScheduleCell = (barber, hour) => {
                             <div className="barber-leave-row" key={leave.id}>
                               <div className="barber-leave-date">
                                 <strong>{startLabel}{leave.end_date !== leave.start_date ? ` โ€” ${endLabel}` : ''}</strong>
-                                <small>{leave.note || tr('เนเธกเนเธกเธตเธซเธกเธฒเธขเน€เธซเธ•เธธ', 'No note')}</small>
+                                <small>{leave.note || tr('ไม่มีหมายเหตุ', 'No note')}</small>
                               </div>
                               <div className="barber-leave-actions">
-                                <button type="button" onClick={() => startBarberLeaveEdit(leave)} disabled={loading}>{tr('เนเธเนเนเธ', 'EDIT')}</button>
-                                <button type="button" className="delete" onClick={() => handleDeleteBarberLeave(leave)} disabled={loading}>{tr('เธฅเธ', 'DELETE')}</button>
+                                <button type="button" onClick={() => startBarberLeaveEdit(leave)} disabled={loading}>{tr('แก้ไข', 'EDIT')}</button>
+                                <button type="button" className="delete" onClick={() => handleDeleteBarberLeave(leave)} disabled={loading}>{tr('ลบ', 'DELETE')}</button>
                               </div>
                             </div>
                           )
                         })
                     ) : (
-                      <p className="barber-leave-empty">{tr('เธขเธฑเธเนเธกเนเธกเธตเธเธฒเธฃเธเธณเธซเธเธ”เธงเธฑเธเธฅเธฒ', 'No leave dates have been added.')}</p>
+                      <p className="barber-leave-empty">{tr('ยังไม่มีการกำหนดวันลา', 'No leave dates have been added.')}</p>
                     )}
                   </div>
-                  <div className="barber-dayoff-footnote"><span>!</span>{tr('เธงเธฑเธเธฅเธฒเธเธฐเธเธดเธ”เธฃเธฑเธเธเธญเธเนเธซเธกเนเธเธญเธเธเนเธฒเธเธเธเธเธตเนเน€เธ—เนเธฒเธเธฑเนเธ เธซเธฒเธเธกเธตเธเธดเธงเน€เธ”เธดเธก เธฃเธฐเธเธเธเธฐเนเธเนเธเน€เธ•เธทเธญเธเนเธฅเธฐเธเธฐเนเธกเนเธขเธเน€เธฅเธดเธเธเธดเธงเนเธซเนเธญเธฑเธ•เนเธเธกเธฑเธ•เธด', 'Leave blocks new bookings for this barber only. Existing bookings trigger a warning and are never cancelled automatically.')}</div>
+                  <div className="barber-dayoff-footnote"><span>!</span>{tr('วันลาจะปิดรับจองใหม่ของช่างคนนี้เท่านั้น หากมีคิวเดิม ระบบจะแจ้งเตือนและจะไม่ยกเลิกคิวให้อัตโนมัติ', 'Leave blocks new bookings for this barber only. Existing bookings trigger a warning and are never cancelled automatically.')}</div>
                 </section>
               </section>
             )}
             {isOwner && activeStaffPage === 'settings' && (
               <section className="auth-card">
                 <span className="gold-text">SHOP SETTINGS</span>
-                <h2>{tr('เธ•เธฑเนเธเธเนเธฒเธฃเนเธฒเธ', 'Shop Settings')}</h2>
-                <p>{tr('เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃเธเธดเธ”เธฃเนเธฒเธเนเธ”เนเธซเธฅเธฒเธขเธงเธฑเธ เธงเธฑเธเธ—เธตเนเน€เธฅเธทเธญเธเธเธฐเธเธดเธ”เธฃเธฑเธเธเธญเธเธเธดเธงเธเธญเธเธฅเธนเธเธเนเธฒเธ—เธธเธเธเนเธฒเธ เธชเนเธงเธเธงเธฑเธเธ—เธตเนเนเธกเนเนเธ”เนเน€เธฅเธทเธญเธเธเธฐเน€เธเธดเธ”เนเธซเนเธเธญเธเธ•เธฒเธกเธเธเธ•เธด', 'Select one or multiple specific dates to close the shop. Closed dates are unavailable for every barber; all other dates remain open.')}</p>
+                <h2>{tr('ตั้งค่าร้าน', 'Shop Settings')}</h2>
+                <p>{tr('เลือกวันที่ต้องการปิดร้านได้หลายวัน วันที่เลือกจะปิดรับจองคิวของลูกค้าทุกช่าง ส่วนวันที่ไม่ได้เลือกจะเปิดให้จองตามปกติ', 'Select one or multiple specific dates to close the shop. Closed dates are unavailable for every barber; all other dates remain open.')}</p>
                 <button type="button" className="shop-settings-service-card" onClick={() => setActiveStaffPage('services') }>
-                  <span className="service-card-icon" aria-hidden="true">โ</span>
-                  <span><strong>{tr('เธเธฑเธ”เธเธฒเธฃเธเธฃเธดเธเธฒเธฃ', 'Service Management')}</strong><small>{tr('เนเธเนเนเธเธเธทเนเธญ เธฃเธฒเธเธฒ เธฃเธฐเธขเธฐเน€เธงเธฅเธฒ เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ” เนเธฅเธฐเธเธฃเธดเธเธฒเธฃเน€เธชเธฃเธดเธกเธชเนเธงเธเธเธฅเธฒเธ', 'Edit names, prices, duration, service details and global add-ons.')}</small></span>
-                  <span className="service-card-arrow" aria-hidden="true">โ’</span>
+                  <span className="service-card-icon" aria-hidden="true">✂</span>
+                  <span><strong>{tr('จัดการบริการ', 'Service Management')}</strong><small>{tr('แก้ไขชื่อ ราคา ระยะเวลา รายละเอียด และบริการเสริมส่วนกลาง', 'Edit names, prices, duration, service details and global add-ons.')}</small></span>
+                  <span className="service-card-arrow" aria-hidden="true">→</span>
                 </button>
                 <div className="shop-closed-date-controls">
-                  <CalendarDatePicker value={closedDateDraft} onChange={setClosedDateDraft} language={language} min={bangkokDate()} label={tr('เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเธเธดเธ”เธฃเนเธฒเธ', 'Choose a shop closure date')} />
-                  <button type="button" className="primary-button" disabled={loading || !closedDateDraft || shopClosedDates.includes(closedDateDraft)} onClick={() => handleShopClosedDateChange(closedDateDraft, true)}>{tr('เน€เธเธดเนเธกเธงเธฑเธเธเธดเธ”เธฃเนเธฒเธ', 'Add closed date')}</button>
+                  <CalendarDatePicker value={closedDateDraft} onChange={setClosedDateDraft} language={language} min={bangkokDate()} label={tr('เลือกวันที่ปิดร้าน', 'Choose a shop closure date')} />
+                  <button type="button" className="primary-button" disabled={loading || !closedDateDraft || shopClosedDates.includes(closedDateDraft)} onClick={() => handleShopClosedDateChange(closedDateDraft, true)}>{tr('เพิ่มวันปิดร้าน', 'Add closed date')}</button>
                 </div>
                 <div className="shop-closed-date-list">
-                  <div className="shop-closed-date-list-head"><strong>{tr('เธงเธฑเธเธ—เธตเนเธเธดเธ”เธฃเนเธฒเธ', 'CLOSED DATES')}</strong><span>{shopClosedDates.length.toString().padStart(2, '0')}</span></div>
+                  <div className="shop-closed-date-list-head"><strong>{tr('วันที่ปิดร้าน', 'CLOSED DATES')}</strong><span>{shopClosedDates.length.toString().padStart(2, '0')}</span></div>
                   {shopClosedDates.length ? shopClosedDates.slice().sort().map(closedDate => (
                     <div className="shop-closed-date-item" key={closedDate}>
                       <span>{new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'long', timeZone: 'Asia/Bangkok' }).format(new Date(closedDate + 'T12:00:00+07:00'))}</span>
-                      <button type="button" className="secondary-button" disabled={loading} onClick={() => handleShopClosedDateChange(closedDate, false)}>{tr('เธขเธเน€เธฅเธดเธเธงเธฑเธเธเธดเธ”', 'Remove')}</button>
+                      <button type="button" className="secondary-button" disabled={loading} onClick={() => handleShopClosedDateChange(closedDate, false)}>{tr('ยกเลิกวันปิด', 'Remove')}</button>
                     </div>
-                  )) : <p className="shop-closed-date-empty">{tr('เธขเธฑเธเนเธกเนเธกเธตเธงเธฑเธเธ—เธตเนเธเธดเธ”เธฃเนเธฒเธ เธฃเนเธฒเธเน€เธเธดเธ”เธฃเธฑเธเธเธญเธเธ•เธฒเธกเธเธเธ•เธด', 'No closure dates set. The shop is open for bookings.')}</p>}
+                  )) : <p className="shop-closed-date-empty">{tr('ยังไม่มีวันที่ปิดร้าน ร้านเปิดรับจองตามปกติ', 'No closure dates set. The shop is open for bookings.')}</p>}
                 </div>
-                <div className="barber-dayoff-footnote"><span>!</span>{tr('เธงเธฑเธเธ—เธตเนเธเธณเธซเธเธ”เน€เธเนเธเธงเธฑเธเธเธดเธ”เธเธฐเนเธชเธ”เธเธชเธ–เธฒเธเธฐเธฃเนเธฒเธเธเธดเธ”เนเธเธซเธเนเธฒเธเธญเธเธเธดเธง เนเธฅเธฐเธฃเธฐเธเธเธเธฐเธเนเธญเธเธเธฑเธเธเธฒเธฃเธเธญเธเธ—เธฑเนเธเธเธฒเธเธฅเธนเธเธเนเธฒเนเธฅเธฐเธเธเธฑเธเธเธฒเธ', 'Closed dates appear as CLOSED in booking schedules. The system blocks both customer and staff bookings on those dates.')}</div>
+                <div className="barber-dayoff-footnote"><span>!</span>{tr('วันที่กำหนดเป็นวันปิดจะแสดงสถานะร้านปิดในหน้าจองคิว และระบบจะป้องกันการจองทั้งจากลูกค้าและพนักงาน', 'Closed dates appear as CLOSED in booking schedules. The system blocks both customer and staff bookings on those dates.')}</div>
               </section>
             )}
             {isOwner && activeStaffPage === 'services' && (<Suspense fallback={<StaffPageSkeleton />}><ServiceManagementPage tr={tr} onBack={() => setActiveStaffPage('settings')} /></Suspense>)}
@@ -2517,8 +2517,8 @@ const renderStaffScheduleCell = (barber, hour) => {
           <>
             {activeStaffPage === 'overview' && (
               <section className="hero">
-              <span className="gold-text">MICKEY BARBERSHOP ยท BARBER</span>
-              <h2>{tr('เธ•เธฒเธฃเธฒเธเธเธฒเธเธเนเธฒเธ', 'Barber Dashboard')}</h2>
+              <span className="gold-text">MICKEY BARBERSHOP · BARBER</span>
+              <h2>{tr('ตารางงานช่าง', 'Barber Dashboard')}</h2>
               <p>{staffProfile?.full_name || user.email}</p>
 
               </section>
@@ -2530,13 +2530,13 @@ const renderStaffScheduleCell = (barber, hour) => {
 
     <div className="staff-schedule-heading">
       <div>
-        <h2>{tr('เธ•เธฒเธฃเธฒเธเธเธดเธงเธเนเธฒเธเนเธฅเธฐเธเธดเธงเธฃเนเธฒเธ', 'Shop & Barber Schedule')}</h2>
-        <p>{isBarber ? tr('แสดงคิวของทีม คุณสามารถรับช่วงคิวที่ยังไม่มีผู้รับผิดชอบได้', 'Showing team bookings. You can take an unclaimed booking when you can help.') : tr('เธกเธญเธเน€เธซเนเธเธเนเธฒเธเธ—เธธเธเธเธเนเธเธซเธเนเธฒเน€เธ”เธตเธขเธง: เนเธ–เธงเน€เธงเธฅเธฒเนเธฅเธฐเธเธญเธฅเธฑเธกเธเนเธเนเธฒเธ', 'All barbers in one view: time rows and barber columns.')}</p>
+        <h2>{tr('ตารางคิวช่างและคิวร้าน', 'Shop & Barber Schedule')}</h2>
+        <p>{isBarber ? tr('แสดงคิวของทีม คุณสามารถรับช่วงคิวที่ยังไม่มีผู้รับผิดชอบได้', 'Showing team bookings. You can take an unclaimed booking when you can help.') : tr('มองเห็นช่างทุกคนในหน้าเดียว: แถวเวลาและคอลัมน์ช่าง', 'All barbers in one view: time rows and barber columns.')}</p>
       </div>
 
       <label className="staff-date-picker-field">
-        {tr('เธงเธฑเธเธ—เธตเน', 'Date')}
-        <CalendarDatePicker value={scheduleDate} onChange={setScheduleDate} language={language} label={tr('เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเธ•เธฒเธฃเธฒเธเธเธดเธง', 'Choose schedule date')} />
+        {tr('วันที่', 'Date')}
+        <CalendarDatePicker value={scheduleDate} onChange={setScheduleDate} language={language} label={tr('เลือกวันที่ตารางคิว', 'Choose schedule date')} />
       </label>
     </div>
 
@@ -2544,7 +2544,7 @@ const renderStaffScheduleCell = (barber, hour) => {
       <table className="staff-schedule-table schedule-time-grid">
                   <thead>
                     <tr>
-                      <th>{tr('เน€เธงเธฅเธฒ', 'Time')}</th>
+                      <th>{tr('เวลา', 'Time')}</th>
                       {barbers.map((barber) => <th key={barber.id}><div className="customer-barber-heading">{barber.avatar_url ? <img src={barber.avatar_url} alt="" loading="lazy" /> : <span className="customer-barber-avatar-fallback">{(barber.full_name || 'B').trim().charAt(0).toUpperCase()}</span>}<span>{barber.full_name}</span></div></th>)}
                     </tr>
                   </thead>
@@ -2557,50 +2557,50 @@ const renderStaffScheduleCell = (barber, hour) => {
                         ))}
                       </tr>
                     ))}
-                    {!barbers.length && <tr><td colSpan={1}>{tr('เนเธกเนเธเธเธฃเธฒเธขเธเธทเนเธญเธเนเธฒเธ', 'No barbers found.')}</td></tr>}
+                    {!barbers.length && <tr><td colSpan={1}>{tr('ไม่พบรายชื่อช่าง', 'No barbers found.')}</td></tr>}
                   </tbody>
                 </table>
     </div>
     <div className="schedule-refresh-footer">
       <button type="button" className="schedule-refresh-button" onClick={() => { loadOwnerBookings(); loadStaffAvailability() }} disabled={loading}>
-        {loading ? tr('เธเธณเธฅเธฑเธเนเธซเธฅเธ”...', 'Loading...') : tr('เธฃเธตเน€เธเธฃเธเธ•เธฒเธฃเธฒเธ', 'Refresh Schedule')}
+        {loading ? tr('กำลังโหลด...', 'Loading...') : tr('รีเฟรชตาราง', 'Refresh Schedule')}
       </button>
     </div>
   </section>
 )}
 
             {activeStaffPage === 'stock' && (
-              <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('เธเธณเธฅเธฑเธเนเธซเธฅเธ”เธเธฅเธฑเธเธชเธดเธเธเนเธฒ...', 'Loading inventory...')}</div>}>
+              <Suspense fallback={<div className="auth-card" role="status" aria-live="polite">{tr('กำลังโหลดคลังสินค้า...', 'Loading inventory...')}</div>}>
                 <StockPage tr={tr} />
               </Suspense>
             )}
             {activeStaffPage === 'account' && (
               <section id="barber-account" className="auth-card staff-account-section">
-                <span className="gold-text">FADE BARBER STUDIO ยท ACCOUNT</span>
-                <h2>{tr('เนเธเนเนเธเธเธฑเธเธเธตเธเธญเธเธเธฑเธ', 'Edit My Account')}</h2>
-                <p className="staff-account-description">{tr('เธเธฑเธ”เธเธฒเธฃเธเนเธญเธกเธนเธฅเธชเนเธงเธเธ•เธฑเธงเธเธญเธเธเธฑเธเธเธตเธเนเธฒเธ', 'Manage your personal barber account details.')}</p>
+                <span className="gold-text">FADE BARBER STUDIO · ACCOUNT</span>
+                <h2>{tr('แก้ไขบัญชีของฉัน', 'Edit My Account')}</h2>
+                <p className="staff-account-description">{tr('จัดการข้อมูลส่วนตัวของบัญชีช่าง', 'Manage your personal barber account details.')}</p>
                 <form className="staff-account-card" onSubmit={saveBarberAccountDetails}>
                   <div className="staff-avatar-editor">
-  <div className="staff-account-avatar">{staffProfile?.avatar_url ? <img src={staffProfile.avatar_url} alt={tr('เธฃเธนเธเนเธเธฃเนเธเธฅเนเธเนเธฒเธ', 'Barber profile avatar')} /> : <span>{(staffProfile?.full_name || 'B').trim().charAt(0).toUpperCase()}</span>}</div>
+  <div className="staff-account-avatar">{staffProfile?.avatar_url ? <img src={staffProfile.avatar_url} alt={tr('รูปโปรไฟล์ช่าง', 'Barber profile avatar')} /> : <span>{(staffProfile?.full_name || 'B').trim().charAt(0).toUpperCase()}</span>}</div>
   <div className="staff-avatar-controls">
-    <label className="staff-avatar-upload-button" htmlFor={'barber-avatar-' + avatarFileInputKey}>{avatarUploading ? tr('เธเธณเธฅเธฑเธเธญเธฑเธเนเธซเธฅเธ”...', 'Uploading...') : tr('เน€เธเธฅเธตเนเธขเธเธฃเธนเธเนเธเธฃเนเธเธฅเน', 'Change Profile Photo')}</label>
+    <label className="staff-avatar-upload-button" htmlFor={'barber-avatar-' + avatarFileInputKey}>{avatarUploading ? tr('กำลังอัปโหลด...', 'Uploading...') : tr('เปลี่ยนรูปโปรไฟล์', 'Change Profile Photo')}</label>
     <input key={avatarFileInputKey} id={'barber-avatar-' + avatarFileInputKey} className="staff-avatar-file-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleBarberAvatarUpload} disabled={avatarUploading} />
     <small>{tr('JPG, PNG \u0e2b\u0e23\u0e37\u0e2d WebP - \u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e19 5 MB - \u0e1b\u0e23\u0e31\u0e1a\u0e02\u0e19\u0e32\u0e14\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34', 'JPG, PNG or WebP - Up to 5 MB - Automatically optimized')}</small>
     {staffProfile?.avatar_url && <button type="button" className="staff-avatar-remove-button" onClick={removeBarberAvatar} disabled={avatarUploading}>{tr('\u0e19\u0e33\u0e23\u0e39\u0e1b\u0e2d\u0e2d\u0e01', 'Remove photo')}</button>}
   </div>
 </div>
-                  <label>{tr('เธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ', 'Full Name')}
+                  <label>{tr('ชื่อ-นามสกุล', 'Full Name')}
                     <input value={barberAccountName} onChange={(event) => setBarberAccountName(event.target.value)} disabled={barberAccountSaving} required maxLength={120} />
                   </label>
-                  <label>{tr('เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน', 'Phone Number')}
+                  <label>{tr('เบอร์โทรศัพท์', 'Phone Number')}
                     <input type="tel" value={barberAccountPhone} onChange={(event) => setBarberAccountPhone(event.target.value)} disabled={barberAccountSaving} required minLength={9} maxLength={20} />
                   </label>
-                  <label>{tr('เธญเธตเน€เธกเธฅ', 'Email Address')}
+                  <label>{tr('อีเมล', 'Email Address')}
                     <input type="email" value={user.email || ''} disabled readOnly />
                   </label>
                   <div className="staff-modal-actions">
-                    <button type="submit" disabled={barberAccountSaving}>{barberAccountSaving ? tr('เธเธณเธฅเธฑเธเธเธฑเธเธ—เธถเธ...', 'Saving...') : tr('เธเธฑเธเธ—เธถเธเธเธฒเธฃเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ', 'Save Changes')}</button>
-                    <button type="button" className="secondary" disabled={barberAccountSaving} onClick={startBarberAccountEdit}>{tr('เธเธทเธเธเนเธฒเธเนเธญเธกเธนเธฅ', 'Reset')}</button>
+                    <button type="submit" disabled={barberAccountSaving}>{barberAccountSaving ? tr('กำลังบันทึก...', 'Saving...') : tr('บันทึกการเปลี่ยนแปลง', 'Save Changes')}</button>
+                    <button type="button" className="secondary" disabled={barberAccountSaving} onClick={startBarberAccountEdit}>{tr('คืนค่าข้อมูล', 'Reset')}</button>
                   </div>
                 </form>
               </section>
@@ -2617,7 +2617,7 @@ const renderStaffScheduleCell = (barber, hour) => {
             </p>
 
             <form onSubmit={handleCompleteProfile}>
-              <label>{tr('เธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ', 'Full Name')}</label>
+              <label>{tr('ชื่อ-นามสกุล', 'Full Name')}</label>
               <input
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
@@ -2646,24 +2646,24 @@ const renderStaffScheduleCell = (barber, hour) => {
         {user && !isOwner && route === '/booking' && customer && (
           <>
             <CustomerNavigation tr={tr} route={route} navigate={navigate} onLogout={() => setShowLogoutConfirm(true)} mobileOpen={mobileCustomerNavOpen} setMobileOpen={setMobileCustomerNavOpen} /><section className="auth-card customer-schedule-card unified-booking-card">
-              <span className="gold-text">POOM BARBER STUDIO ยท BOOKING</span>
-              <h2>{tr('เน€เธฅเธทเธญเธเธเธฃเธดเธเธฒเธฃเนเธฅเธฐเธเธญเธเธเธดเธง', 'Choose Service & Book')}</h2>
+              <span className="gold-text">POOM BARBER STUDIO · BOOKING</span>
+              <h2>{tr('เลือกบริการและจองคิว', 'Choose Service & Book')}</h2>
               <p className="auth-description">
                 {tr(
-                  'เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเธเนเธญเธ เนเธฅเนเธงเธ”เธนเธ•เธฒเธฃเธฒเธเน€เธงเธฅเธฒเธเธญเธเธเนเธฒเธเธ—เธธเธเธเธเนเธฅเธฐเธเธ” OPEN เน€เธเธทเนเธญเน€เธฃเธดเนเธกเธเธญเธ',
-                  'Choose a date, view every barberโ€s schedule, and tap OPEN to start booking.'
+                  'เลือกวันที่ก่อน แล้วดูตารางเวลาของช่างทุกคนและกด OPEN เพื่อเริ่มจอง',
+                  'Choose a date, view every barber’s schedule, and tap OPEN to start booking.'
                 )}
               </p>
 
               <div className="customer-date-first">
                 <label>
-                  {tr('เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃเธเธญเธ', 'Choose Booking Date')}
+                  {tr('เลือกวันที่ต้องการจอง', 'Choose Booking Date')}
                   <CalendarDatePicker
                     value={selectedDate}
                     min={today}
                     max={maxBookingDate}
                     language={language}
-                    label={tr('เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃเธเธญเธ', 'Choose booking date')}
+                    label={tr('เลือกวันที่ต้องการจอง', 'Choose booking date')}
                     onChange={(date) => {
                       setAvailabilityLoading(true)
                       setPublicAvailability([])
@@ -2676,22 +2676,22 @@ const renderStaffScheduleCell = (barber, hour) => {
                 </label>
                 <div className="unified-schedule-heading">
                   <div>
-                    <h3>{tr('เธ•เธฒเธฃเธฒเธเน€เธงเธฅเธฒเธเธญเธเธเนเธฒเธเธ—เธธเธเธเธ', 'All Barbers Schedule')}</h3>
-                    <p>{tr('เน€เธฅเธทเธญเธเธงเธฑเธเธ—เธตเน เนเธฅเนเธงเธเธ” OPEN เนเธเธเธญเธฅเธฑเธกเธเนเธเนเธฒเธเนเธฅเธฐเน€เธงเธฅเธฒเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃ เธเธฒเธเธเธฑเนเธเน€เธฅเธทเธญเธเธเธฃเธดเธเธฒเธฃ', 'Choose a date, then tap OPEN in the selected barberโ€s column and time to choose a service.')}</p>
+                    <h3>{tr('ตารางเวลาของช่างทุกคน', 'All Barbers Schedule')}</h3>
+                    <p>{tr('เลือกวันที่ แล้วกด OPEN ในคอลัมน์ช่างและเวลาที่ต้องการ จากนั้นเลือกบริการ', 'Choose a date, then tap OPEN in the selected barber’s column and time to choose a service.')}</p>
                   </div>
                 </div>
                 <div className="schedule-legend">
                   <span><i className="legend-open" />OPEN</span>
-                  <span><i className="legend-busy" />{tr('เนเธกเนเธงเนเธฒเธ', 'Unavailable')}</span>
-                  <span><i className="legend-closed" />{tr('เธเธดเธ”', 'Closed')}</span>
+                  <span><i className="legend-busy" />{tr('ไม่ว่าง', 'Unavailable')}</span>
+                  <span><i className="legend-closed" />{tr('ปิด', 'Closed')}</span>
                 </div>
-                {isSelectedDateShopClosed && <p className="schedule-error">{tr('เธฃเนเธฒเธเธเธดเธ”เนเธซเนเธเธฃเธดเธเธฒเธฃเนเธเธงเธฑเธเธเธตเน เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธญเธเธเธดเธงเนเธ”เน', 'The shop is closed on this day. Bookings are unavailable.')}</p>}
+                {isSelectedDateShopClosed && <p className="schedule-error">{tr('ร้านปิดให้บริการในวันนี้ ไม่สามารถจองคิวได้', 'The shop is closed on this day. Bookings are unavailable.')}</p>}
                 {availabilityError && <p className="schedule-error">{availabilityError}</p>}
                 <div className="customer-schedule-scroll">
                   <table className="staff-schedule-table schedule-time-grid customer-booking-grid">
                     <thead>
                       <tr>
-                        <th>{tr('เน€เธงเธฅเธฒ', 'Time')}</th>
+                        <th>{tr('เวลา', 'Time')}</th>
                         {barbers.map((barber) => (
                           <th key={barber.id}>
                             <div className="customer-barber-heading">
@@ -2736,7 +2736,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                               </td>
                             )
                           })}
-                          {!barbers.length && <td colSpan={1}>{tr('เนเธกเนเธเธเธฃเธฒเธขเธเธทเนเธญเธเนเธฒเธเธ—เธตเนเน€เธเธดเธ”เนเธเนเธเธฒเธ', 'No active barbers found.')}</td>}
+                          {!barbers.length && <td colSpan={1}>{tr('ไม่พบรายชื่อช่างที่เปิดใช้งาน', 'No active barbers found.')}</td>}
                         </tr>
                       ))}
                     </tbody>
@@ -2744,7 +2744,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 </div>
                 <div className="schedule-refresh-footer">
                   <button type="button" className="schedule-refresh-button" onClick={loadPublicAvailability} disabled={availabilityLoading}>
-                    {availabilityLoading ? tr('เธเธณเธฅเธฑเธเนเธซเธฅเธ”...', 'Loading...') : tr('เธฃเธตเน€เธเธฃเธ', 'Refresh')}
+                    {availabilityLoading ? tr('กำลังโหลด...', 'Loading...') : tr('รีเฟรช', 'Refresh')}
                   </button>
                 </div>
               </div>
@@ -2754,70 +2754,70 @@ const renderStaffScheduleCell = (barber, hour) => {
                   if (event.target === event.currentTarget) setShowBookingModal(false)
                 }}>
                   <section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
-                    <button type="button" className="booking-modal-close" onClick={() => setShowBookingModal(false)} aria-label={tr('เธเธดเธ”', 'Close')}>ร—</button>
+                    <button type="button" className="booking-modal-close" onClick={() => setShowBookingModal(false)} aria-label={tr('ปิด', 'Close')}>ร—</button>
                     <span className="gold-text">BOOK YOUR APPOINTMENT</span>
-                    <h3 id="booking-modal-title">{tr('เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธเธฒเธฃเธเธญเธ', 'Booking Details')}</h3>
+                    <h3 id="booking-modal-title">{tr('รายละเอียดการจอง', 'Booking Details')}</h3>
                     <div className="booking-modal-datetime">
-                      <div className="booking-modal-date"><span>{tr('เธงเธฑเธเธ—เธตเน', 'Date')}</span><strong>{selectedDate}</strong></div>
-                      <div className="booking-modal-time"><span>{tr('เน€เธงเธฅเธฒ', 'Time')}</span><strong>{selectedTime}</strong></div>
+                      <div className="booking-modal-date"><span>{tr('วันที่', 'Date')}</span><strong>{selectedDate}</strong></div>
+                      <div className="booking-modal-time"><span>{tr('เวลา', 'Time')}</span><strong>{selectedTime}</strong></div>
                     </div>
                     <form onSubmit={handleBooking}>
                       <label>
-                        {tr('เน€เธฅเธทเธญเธเธเธฃเธดเธเธฒเธฃ', 'Choose Service')}
+                        {tr('เลือกบริการ', 'Choose Service')}
                         <select value={selectedService} onChange={(event) => { setSelectedService(event.target.value); setDismissedBookingDurationNotice(false) }} required>
-                          <option value="">{tr('-- เน€เธฅเธทเธญเธเธเธฃเธดเธเธฒเธฃ --', '-- Select Service --')}</option>
+                          <option value="">{tr('-- เลือกบริการ --', '-- Select Service --')}</option>
                           {services.map((service) => (
                             <option key={service.id} value={service.id}>
-                              {service.name} โ€” {money(service.price_thb)} ({service.duration_minutes} {tr('เธเธฒเธ—เธต', 'min')})
+                              {service.name} โ€” {money(service.price_thb)} ({service.duration_minutes} {tr('นาที', 'min')})
                             </option>
                           ))}
                         </select>
                       </label>
                       <div className="booking-selected-barber" aria-live="polite">
-                        <span>{tr('เธเนเธฒเธเธ—เธตเนเน€เธฅเธทเธญเธเธเธฒเธเธ•เธฒเธฃเธฒเธเธเธดเธง', 'BARBER SELECTED FROM SCHEDULE')}</span>
-                        <strong>{chosenBarber?.full_name || tr('เนเธกเนเธเธเธเนเธญเธกเธนเธฅเธเนเธฒเธ', 'Barber information unavailable')}</strong>
+                        <span>{tr('ช่างที่เลือกจากตารางคิว', 'BARBER SELECTED FROM SCHEDULE')}</span>
+                        <strong>{chosenBarber?.full_name || tr('ไม่พบข้อมูลช่าง', 'Barber information unavailable')}</strong>
                       </div>
                       {chosenService && (
                         <div className="unified-service-summary">
                           <span>{chosenService.name}</span>
                           <span>{money(chosenService.price_thb)}</span>
-                          <span>{chosenService.duration_minutes} {tr('เธเธฒเธ—เธต', 'min')}</span>
+                          <span>{chosenService.duration_minutes} {tr('นาที', 'min')}</span>
                         </div>
                       )}
                       {isSelectedDurationWindowUnavailable && !availabilityLoading && !availabilityError && !dismissedBookingDurationNotice && (
                         <div className="booking-duration-notice" role="alert">
-                          <strong>{tr('เธเนเธงเธเน€เธงเธฅเธฒเธเธตเนเนเธกเนเน€เธเธตเธขเธเธเธญเธชเธณเธซเธฃเธฑเธเธเธฃเธดเธเธฒเธฃ Full Service', 'Not enough time for Full Service')}</strong>
-                          <p>{tr('เธเธฃเธดเธเธฒเธฃเธเธตเนเธ•เนเธญเธเนเธเนเน€เธงเธฅเธฒ 2 เธเธฑเนเธงเนเธกเธเธ•เนเธญเน€เธเธทเนเธญเธ เนเธ•เนเธเนเธงเธเน€เธงเธฅเธฒเธ—เธตเนเน€เธฅเธทเธญเธเนเธกเนเธกเธตเน€เธงเธฅเธฒเธงเนเธฒเธเธ•เนเธญเน€เธเธทเนเธญเธเธเธฃเธ 2 เธเธฑเนเธงเนเธกเธเธเนเธญเธเธเธดเธงเธ–เธฑเธ”เนเธเธซเธฃเธทเธญเน€เธงเธฅเธฒเธเธดเธ”เธฃเนเธฒเธ 20:00 เธ. เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเน€เธงเธฅเธฒเน€เธฃเธดเนเธกเธ•เนเธเธ—เธตเนเน€เธฃเนเธงเธเธงเนเธฒเธเธตเน', 'This service requires two consecutive hours, but there is not a continuous two-hour opening before the next booking or the 20:00 shop closing time. Please choose an earlier time.')}</p>
+                          <strong>{tr('ช่วงเวลานี้ไม่เพียงพอสำหรับบริการ Full Service', 'Not enough time for Full Service')}</strong>
+                          <p>{tr('บริการนี้ต้องใช้เวลา 2 ชั่วโมงต่อเนื่อง แต่ช่วงเวลาที่เลือกไม่มีเวลาว่างต่อเนื่องครบ 2 ชั่วโมงก่อนคิวถัดไปหรือเวลาปิดร้าน 20:00 น. กรุณาเลือกเวลาเริ่มต้นที่เร็วกว่านี้', 'This service requires two consecutive hours, but there is not a continuous two-hour opening before the next booking or the 20:00 shop closing time. Please choose an earlier time.')}</p>
                           <div className="booking-duration-notice-actions">
-                            <button type="button" className="booking-duration-dismiss" onClick={() => setDismissedBookingDurationNotice(true)}>{tr('เธเธดเธ”เธเนเธญเธเธงเธฒเธก', 'Close message')}</button>
-                            <button type="button" className="booking-duration-rebook" onClick={() => { setSelectedTime(''); setSelectedService(''); setDismissedBookingDurationNotice(false); setShowBookingModal(false); setMessage('') }}>{tr('เธเธญเธเนเธซเธกเนเธญเธตเธเธเธฃเธฑเนเธ', 'Book another time')}</button>
+                            <button type="button" className="booking-duration-dismiss" onClick={() => setDismissedBookingDurationNotice(true)}>{tr('ปิดข้อความ', 'Close message')}</button>
+                            <button type="button" className="booking-duration-rebook" onClick={() => { setSelectedTime(''); setSelectedService(''); setDismissedBookingDurationNotice(false); setShowBookingModal(false); setMessage('') }}>{tr('จองใหม่อีกครั้ง', 'Book another time')}</button>
                           </div>
                         </div>
                       )}
                       {selectedService && selectedBarber && !isSelectedDurationWindowUnavailable && !isCustomerSlotAvailable(selectedBarber, Number(selectedTime.slice(0, 2))) && (
-                        <p className="schedule-error">{tr('เธเนเธฒเธเธเธเธเธตเนเนเธกเนเธงเนเธฒเธเนเธเธเนเธงเธเน€เธงเธฅเธฒเธเธตเน เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธเนเธฒเธเธเธเธญเธทเนเธเธซเธฃเธทเธญ Any Barber', 'This barber is unavailable for this time. Choose another barber or Any Barber.')}</p>
+                        <p className="schedule-error">{tr('ช่างคนนี้ไม่ว่างในช่วงเวลานี้ กรุณาเลือกช่างคนอื่นหรือ Any Barber', 'This barber is unavailable for this time. Choose another barber or Any Barber.')}</p>
                       )}
                       <section className="booking-cancellation-policy" aria-labelledby="booking-cancellation-policy-title">
                         <div className="booking-cancellation-policy-heading">
                           <span className="gold-text">CANCELLATION POLICY</span>
-                          <h4 id="booking-cancellation-policy-title">{tr('เธเธเธฃเธฐเน€เธเธตเธขเธเธเธฒเธฃเธขเธเน€เธฅเธดเธเธเธดเธง', 'Cancellation Policy')}</h4>
+                          <h4 id="booking-cancellation-policy-title">{tr('กฎระเบียบการยกเลิกคิว', 'Cancellation Policy')}</h4>
                         </div>
                         <ol>
-                          <li>{tr('เธเธฃเธธเธ“เธฒเธขเธเน€เธฅเธดเธเธเธดเธงเธฅเนเธงเธเธซเธเนเธฒเธญเธขเนเธฒเธเธเนเธญเธข 2 เธเธฑเนเธงเนเธกเธเธเนเธญเธเน€เธงเธฅเธฒเธเธฑเธ”', 'Please cancel at least 2 hours before your appointment.')}</li>
-                          <li>{tr('เธซเธฒเธเธเธธเธ“เธเธญเธเธเธดเธงเธเนเธญเธเธ–เธถเธเน€เธงเธฅเธฒเธเธฑเธ”เนเธกเนเธ–เธถเธ 2 เธเธฑเนเธงเนเธกเธ เธเธธเธ“เธชเธฒเธกเธฒเธฃเธ–เธขเธเน€เธฅเธดเธเธเธดเธงเนเธ”เนเน€เธญเธเธ เธฒเธขเนเธ 10 เธเธฒเธ—เธตเธซเธฅเธฑเธเธเธฒเธเธเธญเธเน€เธ—เนเธฒเธเธฑเนเธ เธซเธฒเธเน€เธเธดเธ 10 เธเธฒเธ—เธตเนเธฅเนเธง เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเธฃเนเธฒเธเนเธ”เธขเธ•เธฃเธ เธ•เธฑเธงเธญเธขเนเธฒเธ: เธเธญเธเน€เธงเธฅเธฒ 14:00 เธ. เน€เธเธทเนเธญเธเธฑเธ” 15:00 เธ. เธเธฐเธขเธเน€เธฅเธดเธเน€เธญเธเนเธ”เนเธ–เธถเธ 14:10 เธ.', 'If you book less than 2 hours before your appointment, you can cancel it yourself only within 10 minutes of booking. After that, please contact the shop directly. Example: If you book at 2:00 PM for a 3:00 PM appointment, you can cancel it yourself until 2:10 PM.')}</li>
-                          <li>{tr('เธเธฃเธ“เธตเธเธธเธเน€เธเธดเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเธฃเนเธฒเธเนเธ”เธขเธ•เธฃเธ เธเธฒเธฃเธเธดเธเธฒเธฃเธ“เธฒเธเธถเนเธเธญเธขเธนเนเธเธฑเธเธ”เธธเธฅเธขเธเธดเธเธดเธเธเธญเธเธ—เธฒเธเธฃเนเธฒเธ', 'For emergencies, contact the shop directly. Exceptions are at the shopโ€s discretion.')}</li>
-                          <li>{tr('เธเธฒเธฃเนเธกเนเธกเธฒเธ•เธฒเธกเธเธฑเธ”เนเธ”เธขเนเธกเนเนเธเนเธเธขเธเน€เธฅเธดเธ เธญเธฒเธเธ–เธนเธเธเธฑเธเธ—เธถเธเน€เธเนเธเธเธฃเธฐเธงเธฑเธ•เธด No-show', 'Missing an appointment without cancelling may be recorded as a No-show.')}</li>
-                          <li>{tr('เธซเธฒเธเธฃเนเธฒเธเธซเธฃเธทเธญเธเนเธฒเธเธเธณเน€เธเนเธเธ•เนเธญเธเธขเธเน€เธฅเธดเธ เธฃเนเธฒเธเธเธฐเนเธเนเธเนเธซเนเธ—เธฃเธฒเธเนเธ”เธขเน€เธฃเนเธง เนเธฅเธฐเธฅเธนเธเธเนเธฒเธชเธฒเธกเธฒเธฃเธ–เน€เธฅเธทเธญเธเธงเธฑเธเน€เธงเธฅเธฒเนเธซเธกเนเนเธ”เน', 'If the shop or barber must cancel, we will notify you promptly so you can choose a new date and time.')}</li>
+                          <li>{tr('กรุณายกเลิกคิวล่วงหน้าอย่างน้อย 2 ชั่วโมงก่อนเวลานัด', 'Please cancel at least 2 hours before your appointment.')}</li>
+                          <li>{tr('หากคุณจองคิวก่อนถึงเวลานัดไม่ถึง 2 ชั่วโมง คุณสามารถยกเลิกคิวได้เองภายใน 10 นาทีหลังจากจองเท่านั้น หากเกิน 10 นาทีแล้ว กรุณาติดต่อร้านโดยตรง ตัวอย่าง: จองเวลา 14:00 น. เพื่อนัด 15:00 น. จะยกเลิกเองได้ถึง 14:10 น.', 'If you book less than 2 hours before your appointment, you can cancel it yourself only within 10 minutes of booking. After that, please contact the shop directly. Example: If you book at 2:00 PM for a 3:00 PM appointment, you can cancel it yourself until 2:10 PM.')}</li>
+                          <li>{tr('กรณีฉุกเฉิน กรุณาติดต่อร้านโดยตรง การพิจารณาขึ้นอยู่กับดุลยพินิจของทางร้าน', 'For emergencies, contact the shop directly. Exceptions are at the shop’s discretion.')}</li>
+                          <li>{tr('การไม่มาตามนัดโดยไม่แจ้งยกเลิก อาจถูกบันทึกเป็นประวัติ No-show', 'Missing an appointment without cancelling may be recorded as a No-show.')}</li>
+                          <li>{tr('หากร้านหรือช่างจำเป็นต้องยกเลิก ร้านจะแจ้งให้ทราบโดยเร็ว และลูกค้าสามารถเลือกวันเวลาใหม่ได้', 'If the shop or barber must cancel, we will notify you promptly so you can choose a new date and time.')}</li>
                         </ol>
                         <label className="booking-policy-acceptance">
                           <input type="checkbox" checked={cancellationPolicyAccepted} onChange={(event) => setCancellationPolicyAccepted(event.target.checked)} />
-                          <span>{tr('เธเธฑเธเนเธ”เนเธญเนเธฒเธเนเธฅเธฐเธขเธญเธกเธฃเธฑเธเธเธเธฃเธฐเน€เธเธตเธขเธเธเธฒเธฃเธขเธเน€เธฅเธดเธเธเธดเธงเนเธฅเนเธง', 'I have read and agree to the cancellation policy.')}</span>
+                          <span>{tr('ฉันได้อ่านและยอมรับกฎระเบียบการยกเลิกคิวแล้ว', 'I have read and agree to the cancellation policy.')}</span>
                         </label>
                       </section>
                       <div className="booking-modal-actions">
-                        <button type="button" className="text-button" onClick={() => setShowBookingModal(false)}>{tr('เธเธฅเธฑเธเนเธเธ”เธนเธ•เธฒเธฃเธฒเธ', 'Back to Schedule')}</button>
+                        <button type="button" className="text-button" onClick={() => setShowBookingModal(false)}>{tr('กลับไปดูตาราง', 'Back to Schedule')}</button>
                         <button type="submit" disabled={loading || !cancellationPolicyAccepted || !selectedService || !selectedTime || !availableTimes.includes(selectedTime) || (selectedBarber && !isCustomerSlotAvailable(selectedBarber, Number(selectedTime.slice(0, 2))))}>
-                          {loading ? tr('เธเธณเธฅเธฑเธเธเธญเธ...', 'Booking...') : tr('เธขเธทเธเธขเธฑเธเธเธฒเธฃเธเธญเธ', 'Confirm Booking')}
+                          {loading ? tr('กำลังจอง...', 'Booking...') : tr('ยืนยันการจอง', 'Confirm Booking')}
                         </button>
                       </div>
                     </form>
@@ -2827,14 +2827,14 @@ const renderStaffScheduleCell = (barber, hour) => {
 
               {bookingResult && (
                 <div className="booking-success">
-                  <h3>{tr('เธเธญเธเธเธดเธงเธชเธณเน€เธฃเนเธ!', 'Booking Successful!')}</h3>
+                  <h3>{tr('จองคิวสำเร็จ!', 'Booking Successful!')}</h3>
                   {bookingResult.booking_code && <div className="booking-reference-card">
-                    <span>{tr('เธฃเธซเธฑเธชเธเธฒเธฃเธเธญเธ', 'BOOKING REFERENCE')}</span>
+                    <span>{tr('รหัสการจอง', 'BOOKING REFERENCE')}</span>
                     <strong>{bookingResult.booking_code}</strong>
-                    <button type="button" onClick={() => copyBookingCode(bookingResult.booking_code)}>{tr('เธเธฑเธ”เธฅเธญเธเธฃเธซเธฑเธช', 'Copy code')}</button>
+                    <button type="button" onClick={() => copyBookingCode(bookingResult.booking_code)}>{tr('คัดลอกรหัส', 'Copy code')}</button>
                   </div>}
-                  <p>{tr('เน€เธงเธฅเธฒ:', 'Time:')} {formatDateTime(bookingResult.starts_at, language)}</p>
-                  <p>{tr('เธฃเธฐเธเธเธเธฑเธ”เธเธฒเธฃเธเธณเธเธญเธเธญเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง', 'Your booking has been processed successfully.')}</p>
+                  <p>{tr('เวลา:', 'Time:')} {formatDateTime(bookingResult.starts_at, language)}</p>
+                  <p>{tr('ระบบจัดการคำขอจองเรียบร้อยแล้ว', 'Your booking has been processed successfully.')}</p>
                 </div>
               )}
               {bookingResult?.booking_id && <PromptPayPayment bookingId={bookingResult.booking_id} tr={tr} onSubmitted={loadBookings} />}
@@ -2848,19 +2848,19 @@ const renderStaffScheduleCell = (barber, hour) => {
             <CustomerNavigation tr={tr} route={route} navigate={navigate} onLogout={() => setShowLogoutConfirm(true)} mobileOpen={mobileCustomerNavOpen} setMobileOpen={setMobileCustomerNavOpen} />
             <section className="auth-card booking-history customer-booking-history">
               <span className="gold-text">MY BOOKINGS</span>
-              <h2>{tr('เธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเธเธญเธ', 'Booking History')}</h2>
+              <h2>{tr('ประวัติการจอง', 'Booking History')}</h2>
               <button
                 type="button"
                 className="refresh-button"
                 onClick={loadBookings}
                 disabled={loading}
               >
-                {tr('เธฃเธตเน€เธเธฃเธเธฃเธฒเธขเธเธฒเธฃ', 'Refresh Bookings')}
+                {tr('รีเฟรชรายการ', 'Refresh Bookings')}
               </button>
 
               {bookings.length === 0 && (
                <p className="booking-note">
-  {tr('เธขเธฑเธเนเธกเนเธกเธตเธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเธเธญเธ', 'No booking history yet.')}
+  {tr('ยังไม่มีประวัติการจอง', 'No booking history yet.')}
 </p>
               )}
 
@@ -2869,20 +2869,20 @@ const renderStaffScheduleCell = (barber, hour) => {
     <table className="customer-history-table">
     <thead>
       <tr>
-       <th>{tr('เธฃเธซเธฑเธชเธเธฒเธฃเธเธญเธ', 'Reference')}</th>
-       <th>{tr('เธงเธฑเธเธ—เธตเน', 'Date')}</th>
-<th>{tr('เน€เธงเธฅเธฒ', 'Time')}</th>
-<th>{tr('เธเธฃเธดเธเธฒเธฃ', 'Service')}</th>
-<th>{tr('เธเนเธฒเธ', 'Barber')}</th>
-<th>{tr('เธฃเธฒเธเธฒ', 'Price')}</th>
-<th>{tr('เธชเธ–เธฒเธเธฐ', 'Status')}</th>
+       <th>{tr('รหัสการจอง', 'Reference')}</th>
+       <th>{tr('วันที่', 'Date')}</th>
+<th>{tr('เวลา', 'Time')}</th>
+<th>{tr('บริการ', 'Service')}</th>
+<th>{tr('ช่าง', 'Barber')}</th>
+<th>{tr('ราคา', 'Price')}</th>
+<th>{tr('สถานะ', 'Status')}</th>
       </tr>
     </thead>
 
     <tbody>
       {bookings.map((booking) => (
         <tr key={booking.id}>
-          <td><div className="booking-reference-inline"><strong>{booking.booking_code || '-'}</strong>{booking.booking_code && <button type="button" onClick={() => copyBookingCode(booking.booking_code)} aria-label={tr('เธเธฑเธ”เธฅเธญเธเธฃเธซเธฑเธชเธเธฒเธฃเธเธญเธ', 'Copy booking reference')} title={tr('เธเธฑเธ”เธฅเธญเธเธฃเธซเธฑเธช', 'Copy code')}>โง</button>}</div></td>
+          <td><div className="booking-reference-inline"><strong>{booking.booking_code || '-'}</strong>{booking.booking_code && <button type="button" onClick={() => copyBookingCode(booking.booking_code)} aria-label={tr('คัดลอกรหัสการจอง', 'Copy booking reference')} title={tr('คัดลอกรหัส', 'Copy code')}>⧉</button>}</div></td>
           <td>
             {new Date(booking.starts_at).toLocaleDateString(language === 'th' ? 'th-TH' : 'en-GB', {
               day: 'numeric',
@@ -2900,7 +2900,7 @@ const renderStaffScheduleCell = (barber, hour) => {
             })}
           </td>
 
-          <td>{booking.service_name_snapshot || tr('เธเธฃเธดเธเธฒเธฃ', 'Service')}</td>
+          <td>{booking.service_name_snapshot || tr('บริการ', 'Service')}</td>
           <td>{booking.barber?.full_name || '-'}</td>
           <td>{money(booking.price_thb_snapshot)}</td>
 
@@ -2920,7 +2920,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                   onClick={() => handleCancelBooking(booking.id)}
                   disabled={loading}
                 >
-                  {loading ? tr('เธเธณเธฅเธฑเธเธ”เธณเน€เธเธดเธเธเธฒเธฃ...', 'Processing...') : tr('เธขเธเน€เธฅเธดเธเธเธดเธง', 'Cancel Booking')}
+                  {loading ? tr('กำลังดำเนินการ...', 'Processing...') : tr('ยกเลิกคิว', 'Cancel Booking')}
                 </button>
               )}
           </td>
@@ -2942,20 +2942,20 @@ const renderStaffScheduleCell = (barber, hour) => {
               <div className="member-profile-heading">
                 <div className="member-profile-intro">
                   <span className="gold-text">MEMBER PROFILE</span>
-                  <h2>{customer.full_name || tr("เธชเธกเธฒเธเธดเธ", 'Member')}</h2>
-                  <p>{tr("เธเธฑเธ”เธเธฒเธฃเธเนเธญเธกเธนเธฅเธชเนเธงเธเธ•เธฑเธงเธเธญเธเธเธธเธ“", 'Manage your personal information')}</p>
+                  <h2>{customer.full_name || tr("สมาชิก", 'Member')}</h2>
+                  <p>{tr("จัดการข้อมูลส่วนตัวของคุณ", 'Manage your personal information')}</p>
                 </div>
-                <span className="member-profile-status"><i /> {tr("เธเธฑเธเธเธตเธชเธกเธฒเธเธดเธ", 'MEMBER')}</span>
+                <span className="member-profile-status"><i /> {tr("บัญชีสมาชิก", 'MEMBER')}</span>
               </div>
               <div className="member-profile-section-heading">
-                <div className="member-profile-section-title"><span>PROFILE</span><h3>{tr("เธเนเธญเธกเธนเธฅเธชเนเธงเธเธ•เธฑเธง", 'Personal Information')}</h3></div>
+                <div className="member-profile-section-title"><span>PROFILE</span><h3>{tr("ข้อมูลส่วนตัว", 'Personal Information')}</h3></div>
                 {!accountEditing && (
                   <button
                     type="button"
                     className="member-profile-edit-button"
                     onClick={startAccountEdit}
-                    aria-label={tr("เนเธเนเนเธเธเนเธญเธกเธนเธฅ", "Edit Profile")}
-                    title={tr("เนเธเนเนเธเธเนเธญเธกเธนเธฅ", "Edit Profile")}
+                    aria-label={tr("แก้ไขข้อมูล", "Edit Profile")}
+                    title={tr("แก้ไขข้อมูล", "Edit Profile")}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 20h9" />
@@ -2966,26 +2966,26 @@ const renderStaffScheduleCell = (barber, hour) => {
               </div>
               {!accountEditing ? (
                 <div className="customer-account-details member-profile-fields">
-                  <div className="member-profile-field"><span>{tr("เธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ", 'FULL NAME')}</span><strong>{customer.full_name || '-'}</strong></div>
-                  <div className="member-profile-field"><span>{tr("เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน", 'PHONE NUMBER')}</span><strong>{customer.phone || '-'}</strong></div>
-                  <div className="member-profile-field"><span>{tr("เธญเธตเน€เธกเธฅ", 'EMAIL ADDRESS')}</span><strong>{customer.email || user.email}</strong></div>
+                  <div className="member-profile-field"><span>{tr("ชื่อ-นามสกุล", 'FULL NAME')}</span><strong>{customer.full_name || '-'}</strong></div>
+                  <div className="member-profile-field"><span>{tr("เบอร์โทรศัพท์", 'PHONE NUMBER')}</span><strong>{customer.phone || '-'}</strong></div>
+                  <div className="member-profile-field"><span>{tr("อีเมล", 'EMAIL ADDRESS')}</span><strong>{customer.email || user.email}</strong></div>
                 </div>
               ) : (
                 <form className="customer-account-details member-profile-fields member-profile-form" onSubmit={saveAccountDetails}>
-                  <label className="member-profile-field"><span>{tr("เธเธทเนเธญ-เธเธฒเธกเธชเธเธธเธฅ", 'FULL NAME')}</span>
+                  <label className="member-profile-field"><span>{tr("ชื่อ-นามสกุล", 'FULL NAME')}</span>
                     <input value={accountEditName} onChange={(event) => setAccountEditName(event.target.value)} disabled={accountSaving} required />
                   </label>
-                  <label className="member-profile-field"><span>{tr("เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน", 'PHONE NUMBER')}</span>
+                  <label className="member-profile-field"><span>{tr("เบอร์โทรศัพท์", 'PHONE NUMBER')}</span>
                     <input type="tel" value={accountEditPhone} onChange={(event) => setAccountEditPhone(event.target.value)} disabled={accountSaving} required />
                   </label>
-                  <div className="member-profile-field"><span>{tr("เธญเธตเน€เธกเธฅ", 'EMAIL ADDRESS')}</span><strong>{customer.email || user.email}</strong><small>{tr("เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เนเธเนเนเธเธญเธตเน€เธกเธฅเนเธ”เน", 'Email address cannot be changed here')}</small></div>
+                  <div className="member-profile-field"><span>{tr("อีเมล", 'EMAIL ADDRESS')}</span><strong>{customer.email || user.email}</strong><small>{tr("ไม่สามารถแก้ไขอีเมลได้", 'Email address cannot be changed here')}</small></div>
                   <div className="staff-modal-actions member-profile-actions">
-                    <button type="submit" disabled={accountSaving}>{accountSaving ? tr("เธเธณเธฅเธฑเธเธเธฑเธเธ—เธถเธ...", 'Saving...') : tr("เธเธฑเธเธ—เธถเธเธเธฒเธฃเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ", 'Save Changes')}</button>
-                    <button type="button" className="secondary" onClick={() => setAccountEditing(false)} disabled={accountSaving}>{tr("เธขเธเน€เธฅเธดเธ", 'Cancel')}</button>
+                    <button type="submit" disabled={accountSaving}>{accountSaving ? tr("กำลังบันทึก...", 'Saving...') : tr("บันทึกการเปลี่ยนแปลง", 'Save Changes')}</button>
+                    <button type="button" className="secondary" onClick={() => setAccountEditing(false)} disabled={accountSaving}>{tr("ยกเลิก", 'Cancel')}</button>
                   </div>
                 </form>
               )}
-              <div className="member-profile-footer"><span className="member-profile-footer-dot" />{tr("เธเธฑเธเธเธตเธเธญเธเธเธธเธ“เธเธฅเธญเธ”เธ เธฑเธขเนเธฅเธฐเธเธฃเนเธญเธกเนเธเนเธเธฒเธ", 'Your account is active and secure')}</div>
+              <div className="member-profile-footer"><span className="member-profile-footer-dot" />{tr("บัญชีของคุณปลอดภัยและพร้อมใช้งาน", 'Your account is active and secure')}</div>
             </section>
           </>
         )}
@@ -3008,7 +3008,7 @@ const renderStaffScheduleCell = (barber, hour) => {
               </div>
               <div className={`schedule-action-status ${selectedScheduleAction.blocked ? 'is-blocked' : 'is-open'}`}>
                 <span className="schedule-action-status-dot" />
-                {selectedScheduleAction.blocked ? tr('BLOCKED ยท เนเธกเนเน€เธเธดเธ”เนเธซเนเธเธญเธ', 'BLOCKED ยท Unavailable') : tr('AVAILABLE ยท เธเธฃเนเธญเธกเนเธซเนเธเธฃเธดเธเธฒเธฃ', 'AVAILABLE ยท Open for booking')}
+                {selectedScheduleAction.blocked ? tr('BLOCKED · ไม่เปิดให้จอง', 'BLOCKED · Unavailable') : tr('AVAILABLE · พร้อมให้บริการ', 'AVAILABLE · Open for booking')}
               </div>
               <div className="schedule-action-buttons">
                 <button type="button" className="schedule-action-add" disabled={loading || selectedScheduleAction.blocked || scheduleDate !== bangkokDate()} onClick={() => { setOwnerWalkInBarber(selectedScheduleAction.barber.id); setOwnerWalkInTime(String(selectedScheduleAction.hour).padStart(2, '0') + ':00'); setShowOwnerAddBooking(true); setSelectedScheduleAction(null); setMessage('') }}>Add Walk-in Booking</button>
@@ -3058,14 +3058,14 @@ const renderStaffScheduleCell = (barber, hour) => {
 
         {selectedStaffBooking && (
           <div className="staff-booking-overlay" onClick={(event) => { if (event.target === event.currentTarget) setSelectedStaffBooking(null) }}>
-            <section className={`staff-booking-modal${selectedStaffBooking?.customer?.id && String(editingCustomerId) === String(selectedStaffBooking.customer.id) ? ' is-customer-editing' : ''}`} role="dialog" aria-modal="true" aria-label={tr('เธเธฑเธ”เธเธฒเธฃเธเธดเธง', 'Manage booking')}>
+            <section className={`staff-booking-modal${selectedStaffBooking?.customer?.id && String(editingCustomerId) === String(selectedStaffBooking.customer.id) ? ' is-customer-editing' : ''}`} role="dialog" aria-modal="true" aria-label={tr('จัดการคิว', 'Manage booking')}>
               {selectedStaffBooking?.customer?.id && (!isBarber || String(selectedStaffBooking.barber_id) === String(user.id)) && String(editingCustomerId) !== String(selectedStaffBooking.customer.id) && (
                 <div className="customer-edit-entry">
                   <button
                     type="button"
                     className="customer-edit-pencil"
-                    aria-label={tr('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'Edit customer details')}
-                    title={tr('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'Edit customer details')}
+                    aria-label={tr('แก้ไขข้อมูลลูกค้า', 'Edit customer details')}
+                    title={tr('แก้ไขข้อมูลลูกค้า', 'Edit customer details')}
                     onClick={() => startCustomerEdit(selectedStaffBooking.customer)}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
@@ -3075,32 +3075,32 @@ const renderStaffScheduleCell = (barber, hour) => {
               {selectedStaffBooking?.customer?.id && (!isBarber || String(selectedStaffBooking.barber_id) === String(user.id)) && String(editingCustomerId) === String(selectedStaffBooking.customer.id) && (
                 <div className="customer-edit-screen">
                   <span className="gold-text">CUSTOMER PROFILE / EDIT</span>
-                  <h2>{tr('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒ', 'Edit Customer Details')}</h2>
-                  <p className="customer-edit-description">{tr('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒเนเธเธชเนเธงเธเธเธตเน เนเธฅเนเธงเธเธ”เธเธฑเธเธ—เธถเธเน€เธเธทเนเธญเธญเธฑเธเน€เธ”เธ•เธเนเธญเธกเธนเธฅ', 'Update the customer information below and save your changes.')}</p>
+                  <h2>{tr('แก้ไขข้อมูลลูกค้า', 'Edit Customer Details')}</h2>
+                  <p className="customer-edit-description">{tr('แก้ไขข้อมูลลูกค้าในส่วนนี้ แล้วกดบันทึกเพื่ออัปเดตข้อมูล', 'Update the customer information below and save your changes.')}</p>
                   {renderCustomerEditForm(selectedStaffBooking.customer.id)}
                 </div>
               )}
 
               <button className="staff-modal-close" type="button" onClick={() => { setEditingCustomerId(''); setSelectedStaffBooking(null) }}>ร—</button>
               <span className="gold-text">BOOKING DETAILS</span>
-              <h2>{selectedStaffBooking.customer?.full_name || tr('เธฅเธนเธเธเนเธฒ', 'Customer')}</h2>
+              <h2>{selectedStaffBooking.customer?.full_name || tr('ลูกค้า', 'Customer')}</h2>
               <div className="staff-booking-details">
                 {selectedStaffBooking.booking_code && <div className="booking-reference-card staff-booking-reference">
-                  <span>{tr('เธฃเธซเธฑเธชเธเธฒเธฃเธเธญเธ', 'BOOKING REFERENCE')}</span>
+                  <span>{tr('รหัสการจอง', 'BOOKING REFERENCE')}</span>
                   <strong>{selectedStaffBooking.booking_code}</strong>
-                  <button type="button" onClick={() => copyBookingCode(selectedStaffBooking.booking_code)}>{tr('เธเธฑเธ”เธฅเธญเธเธฃเธซเธฑเธช', 'Copy code')}</button>
+                  <button type="button" onClick={() => copyBookingCode(selectedStaffBooking.booking_code)}>{tr('คัดลอกรหัส', 'Copy code')}</button>
                 </div>}
-                <p><b>{tr('เธเธฃเธดเธเธฒเธฃ', 'Service')}:</b> {selectedStaffBooking.service_name_snapshot || '-'}</p>
-                <p><b>{tr('เธฃเธฒเธเธฒ', 'Price')}:</b> {money(selectedStaffBooking.price_thb_snapshot || 0)}</p>
-                <p><b>{tr('เธเนเธฒเธเน€เธเนเธฒเธเธญเธเธเธดเธง', 'Assigned barber')}:</b> {selectedStaffBooking.barber?.full_name || '-'}</p>
-                <p><b>{tr('เธเธนเนเธฃเธฑเธเธเนเธงเธเธเธฒเธ', 'Handling staff')}:</b> {selectedStaffBooking.handled_by_profile?.full_name || selectedStaffBooking.handled_by_name || (selectedStaffBooking.handled_by ? selectedStaffBooking.handled_by.slice(0, 8) : '-')}</p>
-                <p><b>{tr('เธเธนเนเธฃเธฑเธเน€เธเธดเธ', 'Payment received by')}:</b> {selectedStaffBooking.payment_received_by_profile?.full_name || selectedStaffBooking.payment_received_by_name || (selectedStaffBooking.payment_received_by ? selectedStaffBooking.payment_received_by.slice(0, 8) : '-')}</p>
-                <p><b>{tr('เธเธนเนเธเธดเธ”เธเนเธญเธ', 'Closed by')}:</b> {selectedStaffBooking.closed_by_profile?.full_name || selectedStaffBooking.closed_by_name || (selectedStaffBooking.closed_by ? selectedStaffBooking.closed_by.slice(0, 8) : '-')}</p>
-                <p><b>{tr('เธชเธฃเนเธฒเธเธฃเธฒเธขเธเธฒเธฃเนเธ”เธข', 'Created by')}:</b> {selectedStaffBooking.created_by ? selectedStaffBooking.created_by.slice(0, 8) : '-'}</p>
-                <p><b>{tr('เนเธเนเนเธเธฅเนเธฒเธชเธธเธ”เนเธ”เธข', 'Last updated by')}:</b> {selectedStaffBooking.updated_by ? selectedStaffBooking.updated_by.slice(0, 8) : '-'}</p>
-                <p><b>{tr('เน€เธงเธฅเธฒ', 'Time')}:</b> {formatDateTime(selectedStaffBooking.starts_at, language)}</p>
-                <p><b>{tr('เธชเธ–เธฒเธเธฐ', 'Status')}:</b> {statusLabel(selectedStaffBooking.status, language)}</p>
-                {selectedStaffBooking.customer?.phone && <p><b>{tr('เนเธ—เธฃเธจเธฑเธเธ—เน', 'Phone')}:</b> {selectedStaffBooking.customer.phone}</p>}
+                <p><b>{tr('บริการ', 'Service')}:</b> {selectedStaffBooking.service_name_snapshot || '-'}</p>
+                <p><b>{tr('ราคา', 'Price')}:</b> {money(selectedStaffBooking.price_thb_snapshot || 0)}</p>
+                <p><b>{tr('ช่างเจ้าของคิว', 'Assigned barber')}:</b> {selectedStaffBooking.barber?.full_name || '-'}</p>
+                <p><b>{tr('ผู้รับช่วงงาน', 'Handling staff')}:</b> {selectedStaffBooking.handled_by_profile?.full_name || selectedStaffBooking.handled_by_name || (selectedStaffBooking.handled_by ? selectedStaffBooking.handled_by.slice(0, 8) : '-')}</p>
+                <p><b>{tr('ผู้รับเงิน', 'Payment received by')}:</b> {selectedStaffBooking.payment_received_by_profile?.full_name || selectedStaffBooking.payment_received_by_name || (selectedStaffBooking.payment_received_by ? selectedStaffBooking.payment_received_by.slice(0, 8) : '-')}</p>
+                <p><b>{tr('ผู้ปิดจ๊อบ', 'Closed by')}:</b> {selectedStaffBooking.closed_by_profile?.full_name || selectedStaffBooking.closed_by_name || (selectedStaffBooking.closed_by ? selectedStaffBooking.closed_by.slice(0, 8) : '-')}</p>
+                <p><b>{tr('สร้างรายการโดย', 'Created by')}:</b> {selectedStaffBooking.created_by ? selectedStaffBooking.created_by.slice(0, 8) : '-'}</p>
+                <p><b>{tr('แก้ไขล่าสุดโดย', 'Last updated by')}:</b> {selectedStaffBooking.updated_by ? selectedStaffBooking.updated_by.slice(0, 8) : '-'}</p>
+                <p><b>{tr('เวลา', 'Time')}:</b> {formatDateTime(selectedStaffBooking.starts_at, language)}</p>
+                <p><b>{tr('สถานะ', 'Status')}:</b> {statusLabel(selectedStaffBooking.status, language)}</p>
+                {selectedStaffBooking.customer?.phone && <p><b>{tr('โทรศัพท์', 'Phone')}:</b> {selectedStaffBooking.customer.phone}</p>}
               </div>
               {!['Cancelled', 'Completed', 'No Show'].includes(selectedStaffBooking.status) && (
                 <button
@@ -3116,9 +3116,9 @@ const renderStaffScheduleCell = (barber, hour) => {
                 <button type="button" className="secondary" disabled={bookingActionLoading} onClick={async () => {
                   const saved = await handleStaffBookingUpdate(selectedStaffBooking.id, { action: 'claim' })
                   if (saved) setSelectedStaffBooking(previous => previous ? { ...previous, handled_by: user.id } : previous)
-                }}>{tr('เธฃเธฑเธเธเนเธงเธเธเธดเธงเธเธตเน', 'Take this booking')}</button>
+                }}>{tr('รับช่วงคิวนี้', 'Take this booking')}</button>
               )}
-              <label>{tr('เน€เธเธฅเธตเนเธขเธเธชเธ–เธฒเธเธฐ', 'Change status')}
+              <label>{tr('เปลี่ยนสถานะ', 'Change status')}
                 <select value={selectedStaffBooking.status || 'Pending'} disabled={bookingActionLoading || ['Cancelled', 'Completed', 'No Show', 'Expired'].includes(selectedStaffBooking.status) || (isBarber && selectedStaffBooking.handled_by && selectedStaffBooking.handled_by !== user.id)} onChange={async (event) => {
                   const nextStatus = event.target.value
                   if (nextStatus === selectedStaffBooking.status) return
@@ -3132,7 +3132,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                   {[selectedStaffBooking.status, ...(selectedStaffBooking.status === 'Pending' ? ['Confirmed', 'Checked In', 'No Show'] : selectedStaffBooking.status === 'Confirmed' ? ['Checked In', 'No Show'] : selectedStaffBooking.status === 'Checked In' ? ['In Progress', 'No Show'] : selectedStaffBooking.status === 'In Progress' ? ['Completed'] : [])].filter((status, index, all) => all.indexOf(status) === index).map(status => <option key={status} value={status} disabled={status === 'Completed' && selectedStaffBooking.payment_status !== 'Paid'}>{statusLabel(status, language)}</option>)}
                 </select>
               </label>
-              {isOwner ? <label>{tr('เธเธฒเธฃเธเธณเธฃเธฐเน€เธเธดเธ', 'Payment status')}
+              {isOwner ? <label>{tr('การชำระเงิน', 'Payment status')}
                 <select value={selectedStaffBooking.payment_status || 'Unpaid'} disabled={bookingActionLoading || ['Cancelled', 'No Show'].includes(selectedStaffBooking.status)} onChange={async (event) => {
                   const nextPaymentStatus = event.target.value
                   const saved = await handleStaffBookingUpdate(selectedStaffBooking.id, { payment_status: nextPaymentStatus })
@@ -3141,16 +3141,16 @@ const renderStaffScheduleCell = (barber, hour) => {
                   {['Unpaid', 'Paid', 'Refunded'].map(status => <option key={status} value={status}>{status}</option>)}
                 </select>
               </label> : <div className="staff-booking-payment-action">
-                <p><b>{tr('เธเธฒเธฃเธเธณเธฃเธฐเน€เธเธดเธ', 'Payment status')}:</b> {selectedStaffBooking.payment_status || 'Unpaid'}</p>
+                <p><b>{tr('การชำระเงิน', 'Payment status')}:</b> {selectedStaffBooking.payment_status || 'Unpaid'}</p>
                 {selectedStaffBooking.payment_status === 'Unpaid' && !['Cancelled', 'No Show', 'Expired'].includes(selectedStaffBooking.status) && <button type="button" disabled={bookingActionLoading} onClick={async () => {
                   const saved = await handleStaffBookingUpdate(selectedStaffBooking.id, { payment_status: 'Paid' })
                   if (saved) setSelectedStaffBooking(previous => previous ? { ...previous, payment_status: 'Paid', payment_received_by: user.id, payment_received_at: new Date().toISOString() } : previous)
-                }}>{tr('เธฃเธฑเธเน€เธเธดเธเนเธฅเธฐเธเธฑเธเธ—เธถเธเธเธณเธฃเธฐเนเธฅเนเธง', 'Receive payment')}</button>}
-                {selectedStaffBooking.payment_status === 'Submitted' && <small>{tr('เธฃเธญเธเธนเนเธเธฑเธ”เธเธฒเธฃเธซเธฃเธทเธญเน€เธเนเธฒเธเธญเธเธ•เธฃเธงเธเธชเธญเธเธซเธฅเธฑเธเธเธฒเธเธเธฒเธฃเนเธญเธ', 'Online payment is awaiting owner review.')}</small>}
+                }}>{tr('รับเงินและบันทึกชำระแล้ว', 'Receive payment')}</button>}
+                {selectedStaffBooking.payment_status === 'Submitted' && <small>{tr('รอผู้จัดการหรือเจ้าของตรวจสอบหลักฐานการโอน', 'Online payment is awaiting owner review.')}</small>}
               </div>}
               <div className="staff-modal-actions">
-                {isOwner && <button type="button" className="customer-profile-cancel" disabled={bookingActionLoading} onClick={() => handleDeleteStaffBooking(selectedStaffBooking)}>{tr('เธฅเธเธเธดเธงเธเธตเน', 'Delete booking')}</button>}
-                <button type="button" className="secondary" onClick={() => setSelectedStaffBooking(null)}>{tr('เธเธดเธ”', 'Close')}</button>
+                {isOwner && <button type="button" className="customer-profile-cancel" disabled={bookingActionLoading} onClick={() => handleDeleteStaffBooking(selectedStaffBooking)}>{tr('ลบคิวนี้', 'Delete booking')}</button>}
+                <button type="button" className="secondary" onClick={() => setSelectedStaffBooking(null)}>{tr('ปิด', 'Close')}</button>
               </div>
             </section>
           </div>
@@ -3160,11 +3160,11 @@ const renderStaffScheduleCell = (barber, hour) => {
             if (event.target === event.currentTarget) setShowLogoutConfirm(false)
           }}>
             <section className="staff-logout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="staff-logout-title">
-              <h2 id="staff-logout-title">{tr('เธขเธทเธเธขเธฑเธเธญเธญเธเธเธฒเธเธฃเธฐเธเธ', 'Confirm Sign Out')}</h2>
-              <p>{tr('เธเธธเธ“เธ•เนเธญเธเธเธฒเธฃเธญเธญเธเธเธฒเธเธฃเธฐเธเธเนเธเนเธซเธฃเธทเธญเนเธกเน?', 'Are you sure you want to sign out?')}</p>
+              <h2 id="staff-logout-title">{tr('ยืนยันออกจากระบบ', 'Confirm Sign Out')}</h2>
+              <p>{tr('คุณต้องการออกจากระบบใช่หรือไม่?', 'Are you sure you want to sign out?')}</p>
               <div className="staff-logout-actions">
-                <button type="button" className="secondary" onClick={() => setShowLogoutConfirm(false)} disabled={loading}>{tr('เธขเธเน€เธฅเธดเธ', 'Cancel')}</button>
-                <button type="button" onClick={handleLogout} disabled={loading}>{loading ? tr('เธเธณเธฅเธฑเธเธ”เธณเน€เธเธดเธเธเธฒเธฃ...', 'Please wait...') : tr('เธขเธทเธเธขเธฑเธเธญเธญเธเธเธฒเธเธฃเธฐเธเธ', 'Sign Out')}</button>
+                <button type="button" className="secondary" onClick={() => setShowLogoutConfirm(false)} disabled={loading}>{tr('ยกเลิก', 'Cancel')}</button>
+                <button type="button" onClick={handleLogout} disabled={loading}>{loading ? tr('กำลังดำเนินการ...', 'Please wait...') : tr('ยืนยันออกจากระบบ', 'Sign Out')}</button>
               </div>
             </section>
           </div>
@@ -3173,7 +3173,7 @@ const renderStaffScheduleCell = (barber, hour) => {
       </main>
 
       {showBrandSplash && <div className="mickey-splash" aria-hidden="true"><strong>FADE</strong></div>}
-      <footer>FADE BARBER STUDIO ยฉ 2026</footer>
+      <footer>FADE BARBER STUDIO © 2026</footer>
     </div>
   )
 }
