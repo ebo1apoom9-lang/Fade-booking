@@ -479,6 +479,7 @@ useEffect(() => {
         'closed_by_profile:profiles!bookings_closed_by_fkey(full_name)',
       ].join(',')
   let query = supabase.from('bookings').select(bookingFields)
+    .is('deleted_at', null)
     .order('starts_at', { ascending: false })
     .limit(1000)
     const { data, error } = await query
@@ -1488,20 +1489,32 @@ setMessage(tr('บันทึกข้อมูลสมาชิกเรี�
   }
 
   async function handleDeleteStaffBooking(booking) {
-    if (!isOwner || !booking?.id) return
-    const confirmed = window.confirm(tr('ยืนยันลบคิวนี้ถาวรใช่หรือไม่? เมื่อลบแล้วจะไม่สามารถกู้คืนได้ และสามารถสร้างคิวใหม่ได้', 'Permanently delete this booking? This cannot be undone. You can create a new booking afterward.'))
+    if (!(isOwner || isManager) || !booking?.id) return
+    const confirmed = window.confirm(tr(
+      '\u0e19\u0e33\u0e04\u0e34\u0e27\u0e19\u0e35\u0e49\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e15\u0e32\u0e23\u0e32\u0e07\u0e07\u0e32\u0e19\u0e43\u0e0a\u0e48\u0e2b\u0e23\u0e37\u0e2d\u0e44\u0e21\u0e48? \u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e30\u0e40\u0e01\u0e47\u0e1a\u0e1b\u0e23\u0e30\u0e27\u0e31\u0e15\u0e34\u0e01\u0e32\u0e23\u0e08\u0e2d\u0e07\u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e0a\u0e33\u0e23\u0e30\u0e40\u0e07\u0e34\u0e19\u0e44\u0e27\u0e49',
+      'Remove this booking from the active schedule? Booking and payment history will be retained.'
+    ))
     if (!confirmed) return
-    setLoading(true)
-    const { error } = await supabase.from('bookings').delete().eq('id', booking.id)
-    if (error) {
-      setMessage(error.message)
-      setLoading(false)
-      return
+    setBookingActionLoading(true)
+    try {
+      const { data, error } = await supabase.rpc('staff_delete_booking', {
+        p_booking_id: booking.id,
+        p_reason: 'Removed from active schedule by staff',
+      })
+      if (error) throw error
+      const removed = Array.isArray(data) ? data[0] : data
+      if (!removed?.id || !removed?.deleted_at) {
+        throw new Error(tr('\u0e23\u0e30\u0e1a\u0e1a\u0e44\u0e21\u0e48\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19\u0e01\u0e32\u0e23\u0e19\u0e33\u0e04\u0e34\u0e27\u0e2d\u0e2d\u0e01', 'The server did not confirm booking removal.'))
+      }
+      setOwnerBookings(previous => previous.filter(item => String(item.id) !== String(booking.id)))
+      setSelectedStaffBooking(null)
+      setMessage(tr('\u0e19\u0e33\u0e04\u0e34\u0e27\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e15\u0e32\u0e23\u0e32\u0e07\u0e41\u0e25\u0e49\u0e27 \u0e42\u0e14\u0e22\u0e40\u0e01\u0e47\u0e1a\u0e1b\u0e23\u0e30\u0e27\u0e31\u0e15\u0e34\u0e44\u0e27\u0e49', 'Booking removed from the active schedule. History retained.'))
+      await loadOwnerBookings()
+    } catch (error) {
+      setMessage(error.message || tr('\u0e44\u0e21\u0e48\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e19\u0e33\u0e04\u0e34\u0e27\u0e2d\u0e2d\u0e01\u0e44\u0e14\u0e49', 'Could not remove this booking.'))
+    } finally {
+      setBookingActionLoading(false)
     }
-    setOwnerBookings((previous) => previous.filter((item) => item.id !== booking.id))
-    setSelectedStaffBooking(null)
-    setMessage(tr('ลบคิวเรียบร้อยแล้ว สามารถลงคิวใหม่ได้', 'Booking deleted. You can create a new booking.'))
-    setLoading(false)
   }
   async function handleLogout() {
     setLoading(true)
@@ -1887,7 +1900,7 @@ const renderStaffScheduleCell = (barber, hour) => {
         {user && !isOwner && customer && ['/booking', '/booking-history', '/account'].includes(route) && (
           <WorkspaceHeading
             className="customer-workspace-heading"
-            eyebrow="POOM BARBER STUDIO · CUSTOMER PORTAL"
+            eyebrow="FADE BARBER STUDIO · CUSTOMER PORTAL"
             title={route === '/booking' ? tr('จองคิว', 'Book an Appointment') : route === '/booking-history' ? tr('ประวัติการจอง', 'Booking History') : tr('โปรไฟล์ของฉัน', 'MY PROFILE')}
             description={`${tr('ยินดีต้อนรับ', 'Welcome')}, ${customer.full_name || user.email}`}
             language={language}
@@ -1895,7 +1908,7 @@ const renderStaffScheduleCell = (barber, hour) => {
         )}
         {route === '/reset-password' && recoveryReady && (
           <section className="auth-card">
-            <span className="gold-text">POOM MEMBER</span>
+            <span className="gold-text">FADE MEMBER</span>
             <h2>{tr('ตั้งรหัสผ่านใหม่', 'Reset Password')}</h2>
 <p className="auth-description">
   {tr('กรุณากรอกรหัสผ่านใหม่ของคุณ', 'Please enter your new password.')}
@@ -2610,7 +2623,7 @@ const renderStaffScheduleCell = (barber, hour) => {
 
         {user && !isOwner && route === '/booking' && !customer && (
           <section className="auth-card">
-            <span className="gold-text">POOM MEMBER</span>
+            <span className="gold-text">FADE MEMBER</span>
             <h2>Complete Your Membership Profile</h2>
             <p className="auth-description">
               Please provide your name and phone number to continue.
@@ -2646,7 +2659,7 @@ const renderStaffScheduleCell = (barber, hour) => {
         {user && !isOwner && route === '/booking' && customer && (
           <>
             <CustomerNavigation tr={tr} route={route} navigate={navigate} onLogout={() => setShowLogoutConfirm(true)} mobileOpen={mobileCustomerNavOpen} setMobileOpen={setMobileCustomerNavOpen} /><section className="auth-card customer-schedule-card unified-booking-card">
-              <span className="gold-text">POOM BARBER STUDIO · BOOKING</span>
+              <span className="gold-text">FADE BARBER STUDIO · BOOKING</span>
               <h2>{tr('เลือกบริการและจองคิว', 'Choose Service & Book')}</h2>
               <p className="auth-description">
                 {tr(
@@ -3022,7 +3035,7 @@ const renderStaffScheduleCell = (barber, hour) => {
           <div className="staff-booking-overlay" onClick={(event) => { if (event.target === event.currentTarget && !ownerWalkInSaving) { setShowOwnerAddBooking(false); setShowWalkInServiceOptions(false) } }}>
             <section className="staff-booking-modal owner-walkin-modal" role="dialog" aria-modal="true" aria-label={tr('Add Walk-in Booking', 'Add Walk-in Booking')}>
               <button className="staff-modal-close" type="button" onClick={() => { setShowOwnerAddBooking(false); setShowWalkInServiceOptions(false) }} disabled={ownerWalkInSaving} aria-label={tr('Close', 'Close')}>{'\u00D7'}</button>
-              <span className="gold-text">{isOwner ? 'OWNER' : 'BARBER'} {'\u00B7'} WALK-IN BOOKING</span>
+              <span className="gold-text">{isOwner ? 'OWNER' : isManager ? 'MANAGER' : 'BARBER'} {'\u00B7'} WALK-IN BOOKING</span>
               <h2>{tr('Add Walk-in Booking', 'Add Walk-in Booking')}</h2>
               <form id="owner-add-booking-form" className="customer-edit-form owner-add-booking-form" onSubmit={handleOwnerAddWalkInBooking}>
                 <label>{tr('Customer name', 'Customer name')}<input value={ownerWalkInName} onChange={event => setOwnerWalkInName(event.target.value)} placeholder={tr('Enter customer name', 'Enter customer name')} required maxLength={120} disabled={ownerWalkInSaving} /></label>
@@ -3149,7 +3162,7 @@ const renderStaffScheduleCell = (barber, hour) => {
                 {selectedStaffBooking.payment_status === 'Submitted' && <small>{tr('รอผู้จัดการหรือเจ้าของตรวจสอบหลักฐานการโอน', 'Online payment is awaiting owner review.')}</small>}
               </div>}
               <div className="staff-modal-actions">
-                {isOwner && <button type="button" className="customer-profile-cancel" disabled={bookingActionLoading} onClick={() => handleDeleteStaffBooking(selectedStaffBooking)}>{tr('ลบคิวนี้', 'Delete booking')}</button>}
+                {(isOwner || isManager) && <button type="button" className="customer-profile-cancel" disabled={bookingActionLoading} onClick={() => handleDeleteStaffBooking(selectedStaffBooking)}>{tr('ลบคิวนี้', 'Delete booking')}</button>}
                 <button type="button" className="secondary" onClick={() => setSelectedStaffBooking(null)}>{tr('ปิด', 'Close')}</button>
               </div>
             </section>

@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
 const managerId = '22222222-2222-4222-8222-222222222222'
 const barberId = '33333333-3333-4333-8333-333333333333'
@@ -31,7 +31,7 @@ function makeSession(userId, email) {
   }
 }
 
-test('Manager receives only the delegated schedule workspace by default', async ({ page }) => {
+test('Manager receives full day-to-day Barber support permissions by default', async ({ page }) => {
   // Use a fixed in-hours slot on the current Bangkok date. The booking must
   // not drift outside the 10:00โ€“20:00 shop schedule when tests run at night.
   const scheduleDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date())
@@ -70,7 +70,7 @@ test('Manager receives only the delegated schedule workspace by default', async 
       await route.fulfill({
         status: 200,
         headers,
-        body: JSON.stringify([{ permission_key: 'schedule.view', enabled: true }]),
+        body: JSON.stringify([{ permission_key: 'schedule.view', enabled: true }, { permission_key: 'schedule.manage', enabled: true }]),
       })
       return
     }
@@ -93,6 +93,7 @@ test('Manager receives only the delegated schedule workspace by default', async 
           starts_at: bookingStartsAt,
           ends_at: bookingEndsAt,
           status: 'Confirmed',
+          payment_status: 'Unpaid',
           source: 'Online',
           barber_id: barberId,
           customer_name: 'Test Customer',
@@ -114,11 +115,15 @@ test('Manager receives only the delegated schedule workspace by default', async 
 
   await expect(page.getByRole('heading', { name: 'Manager Workspace' })).toBeVisible({ timeout: 15000 })
   await expect(page.getByRole('link', { name: 'Shop Schedule' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Team Availability' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Team Availability' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Payment Review' })).toHaveCount(0)
   await expect(page.getByText('Test Customer')).toBeVisible()
   await expect(page.getByText('Test Barber')).toBeVisible()
-  await expect(page.getByText('Payment Status')).toHaveCount(0)
+  await page.getByRole('button', { name: /Test Customer/ }).click()
+  await expect(page.getByRole('button', { name: 'Take this booking' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Receive payment' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Delete booking' })).toBeVisible()
+  await expect(page.getByText('Payment Status')).toBeVisible()
 })
 
 const ownerId = '11111111-1111-4111-8111-111111111111'

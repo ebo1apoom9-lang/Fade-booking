@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
         return json(400, { error: "OTP_REQUEST_REJECTED" });
       }
       const apiKey = Deno.env.get("THSMS_API_KEY");
-      const senderName = Deno.env.get("THSMS_SENDER_NAME") || "POOM";
+      const senderName = Deno.env.get("THSMS_SENDER_NAME") || "FADE";
       if (!apiKey) {
         await admin.from("phone_otp_challenges").update({ otp_hash: "" }).eq("user_id", user.id);
         return json(503, { error: "SMS_PROVIDER_NOT_CONFIGURED" });
@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({
           sender_name: senderName,
           recipients: [phone.local],
-          message: "รหัสยืนยันเบอร์โทรศัพท์ POOM คือ " + otp + " รหัสหมดอายุใน 5 นาที ห้ามเปิดเผยรหัสนี้",
+          message: "รหัสยืนยันเบอร์โทรศัพท์ FADE คือ " + otp + " รหัสหมดอายุใน 5 นาที ห้ามเปิดเผยรหัสนี้",
           message_type: "superfast",
         }),
       });

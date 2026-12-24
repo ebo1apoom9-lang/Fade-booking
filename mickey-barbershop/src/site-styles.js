@@ -1,7 +1,6 @@
 /*
  * FADE — centralized stylesheet entry point.
- * Keep global CSS imports here so cascade order is explicit and auditable.
- * Order: legacy foundations -> shared motion -> master system -> page refinements -> compatibility layer.
+ * Order: legacy foundations -> shared motion -> master system -> page refinements -> compatibility -> responsive unification.
  */
 
 // Existing foundation and role-specific styles; retained to protect existing workflows.
@@ -25,3 +24,6 @@ import './precision-glass-dashboard.css'
 import './payment.css'
 import './login-glass-refraction.css'
 import './service-management.css'
+
+// Final responsive layer: Desktop is the master; tablet/mobile only reflow it.
+import './responsive-unification.css'

@@ -81,14 +81,14 @@ export default function PhoneVerificationCard({ phone = '', verifiedAt = null, o
     <section className="phone-verification-card" aria-live="polite">
       <div className="phone-verification-heading">
         <div>
-          <span className="phone-verification-eyebrow">POOM SECURITY</span>
+          <span className="phone-verification-eyebrow">FADE SECURITY</span>
           <h3>{message('ยืนยันเบอร์โทรศัพท์', 'Phone Verification')}</h3>
         </div>
         <span className={verifiedAt ? 'phone-verification-status is-verified' : 'phone-verification-status'}>
           {verifiedAt ? message('ยืนยันแล้ว', 'Verified') : message('ยังไม่ยืนยัน', 'Not verified')}
         </span>
       </div>
-      <p>{message('ยืนยันเบอร์โทรศัพท์เพื่อเพิ่มความปลอดภัยให้บัญชี POOM', 'Verify your mobile number to add an extra layer of security to your POOM account.')}</p>
+      <p>{message('ยืนยันเบอร์โทรศัพท์เพื่อเพิ่มความปลอดภัยให้บัญชี FADE', 'Verify your mobile number to add an extra layer of security to your FADE account.')}</p>
       {verifiedAt ? (
         <div className="phone-verification-success">
           <span aria-hidden="true">✓</span>

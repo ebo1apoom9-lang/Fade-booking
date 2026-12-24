@@ -27,3 +27,5 @@
 .calendar-picker-footer button:disabled{color:#444;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.calendar-picker-trigger,.calendar-picker-chevron,.calendar-day{transition:none}.calendar-picker-popover{animation:none}}
 @media(max-width:480px){.calendar-picker-popover{width:min(320px,calc(100vw - 32px));padding:13px}.calendar-day,.calendar-day-empty{border-radius:9px}}
+.calendar-picker-popover.opens-above{top:auto;bottom:calc(100% + 9px);max-height:calc(100dvh - 24px);overflow-y:auto}
+.calendar-picker-popover.is-fixed{position:fixed;z-index:1800;box-sizing:border-box;margin:0}
